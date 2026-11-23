@@ -23,7 +23,7 @@ export abstract class DsFormControl extends HTMLElement {
 
   protected readonly internals = this.attachInternals();
   protected readonly control: NativeControl;
-  #label: HTMLLabelElement | null;
+  #label: HTMLElement | null;
   #formDisabled = false;
 
   constructor(template: HTMLTemplateElement) {
@@ -31,7 +31,7 @@ export abstract class DsFormControl extends HTMLElement {
     const root = this.attachShadow({ mode: 'open', delegatesFocus: true });
     root.append(template.content.cloneNode(true));
     this.control = root.getElementById('control') as NativeControl;
-    this.#label = root.querySelector('label');
+    this.#label = root.querySelector('[part="label"]');
     // Native `input` is composed and already escapes the shadow root; `change` isn't.
     this.control.addEventListener('change', () =>
       this.dispatchEvent(
@@ -92,6 +92,10 @@ export abstract class DsFormControl extends HTMLElement {
   }
   checkValidity(): boolean {
     return this.internals.checkValidity();
+  }
+  /** True when disabled directly or by a disabled `<fieldset>`. */
+  protected get effectivelyDisabled(): boolean {
+    return this.disabled || this.#formDisabled;
   }
   reportValidity(): boolean {
     return this.internals.reportValidity();

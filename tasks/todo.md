@@ -64,8 +64,8 @@ Same contract as the checkbox, with `role="switch"` and `aria-checked`.
 
 The group is the form control; radios are children. Roving tabindex, arrow keys plus Home/End move selection and focus, and the group fires `input`/`change`.
 
-- [ ] SC2 and SC4 pass for the group
-- [ ] SC5 radio keyboard: arrows wrap, Home/End jump, Tab leaves the group
+- [x] SC2 and SC4 pass for the group
+- [x] SC5 radio keyboard: arrows wrap, Home/End jump, Tab leaves the group
 - Files: `src/lib/radio-group/{radio-group.ts,radio-group.stories.ts}`
 - Scope: M
 

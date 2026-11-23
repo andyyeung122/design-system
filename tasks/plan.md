@@ -52,7 +52,7 @@ T4–T7 are independent of each other, and so are T8–T11.
 
 ### Checkpoint B
 
-- [ ] T6: `ds-radio-group` + `ds-radio`
+- [x] T6: `ds-radio-group` + `ds-radio`
 - [ ] T7: `ds-select` + `ds-option`
 
 ### Checkpoint C: all form criteria (SC2–SC4)
