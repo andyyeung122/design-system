@@ -4,7 +4,7 @@ Status: APPROVED
 
 ## Objective
 
-Create the Nx monorepo that holds every other module and lets each be built, tested and published on its own. Success: an empty-but-wired workspace where all seven project names exist, the project graph is correct, and `nx release` can publish the publishable ones to npm.
+Create the Nx monorepo that holds every other module and lets each be built, tested and published on its own. Success: an empty-but-wired workspace where all six project names exist, the project graph is correct, and `nx release` can publish the publishable ones to npm.
 
 ## Tech Stack
 
@@ -66,7 +66,7 @@ Workspace-level only: each placeholder project has a passing `test` target so `r
 ## Success Criteria
 
 1. `npm ci && npx nx run-many -t build test lint` exits 0 on a clean clone.
-2. `npx nx graph` shows exactly the 6 projects (`web-components`, `charts`, `react`, `react-charts`, `ngx`, `storybook-host`) plus no cycles.
+2. `npx nx graph` shows exactly the 6 projects (`web-components`, `charts`, `react`, `react-charts`, `ngx`, `storybook-host`) and no cycles. Nx also lists the root workspace package `@design-system/source`. It isn't a module and is excluded from release.
 3. `npx nx release --dry-run` lists the five publishable packages and excludes `storybook-host`.
 4. Each project builds independently: `nx build charts` does not build `web-components`.
 

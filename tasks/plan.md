@@ -35,22 +35,22 @@ See tasks/todo.md for acceptance criteria and verification.
 
 ### Phase 1: Foundation
 
-- [ ] T1: Scaffold the Nx workspace into this folder and run git init
-- [ ] T2: Shared ESLint, Prettier and strict tsconfig
+- [x] T1: Scaffold the Nx workspace into this folder and run git init
+- [x] T2: Shared ESLint, Prettier and strict tsconfig
 
 ### Checkpoint A (after T1-T2)
 
 ### Phase 2: Projects
 
-- [ ] T3: `web-components` publishable placeholder (the recipe)
-- [ ] T4: `charts`, `react`, `react-charts`, `ngx` placeholders (same recipe)
-- [ ] T5: `storybook-host` private placeholder
+- [x] T3: `web-components` publishable placeholder (the recipe)
+- [x] T4: `charts`, `react`, `react-charts`, `ngx` placeholders (same recipe)
+- [x] T5: `storybook-host` private placeholder
 
 ### Checkpoint B (after T3-T5)
 
 ### Phase 3: Release
 
-- [ ] T6: `nx release` config and a dry run
+- [x] T6: `nx release` config and a dry run
 
 ### Checkpoint C: all SPEC-workspace success criteria
 
