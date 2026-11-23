@@ -15,7 +15,7 @@ The riskiest part comes first: the React 18 ↔ custom element runtime behaviour
 - **The generator is a pure function plus a thin CLI.** `render(manifest, { packageName }) → Map<filename, source>` is unit-tested with a fixture manifest. `main()` adds the file I/O on top: it parses `--manifest`, `--package` and `--out`, writes the files, deletes stale ones, and runs Prettier. `react-charts` will call the same CLI with its own arguments.
 - **Prop selection rule, applied straight from the manifest:** fields with `kind: 'field'` that are not `static`, not `readonly`, have no `privacy` of `private` or `protected`, and whose names don't start with `#`. Inherited members are already flattened into each declaration by the analyzer. Events come from `declaration.events`.
 - **Subpath import:** each wrapper registers its element with `@design-system/<pkg>/<dir>`, where `<dir>` is the folder in the declaration's `path` (`src/lib/input/input.ts` → `input`). This matches the existing `./*` export map.
-- **Controlled-value rule:** a property is written only when `element[prop] !== value`. That one comparison keeps the cursor still while typing, and still lets outside state changes through.
+- **Controlled-value rule:** a property is written only when `element[prop] !== value`, so re-renders never re-run setters (validation, rendering) for values the element already has. The cursor stays put either way, because browsers keep it when a native input gets its own value again. The T1 test counts writes so the rule is checked directly.
 - **Event listeners use the "latest handler" pattern.** One listener per event is attached on mount and calls whatever handler is current, through a ref. Swapping handlers then never adds or removes listeners, so nothing can fire twice.
 - **Tests run in Vitest browser mode with `react-dom/client` `createRoot`.** No Testing Library is added: `act()` plus direct DOM queries are enough, and they keep the dev dependencies to the four the spec approved.
 
@@ -32,8 +32,8 @@ T1 package setup + createComponent runtime (tested via hand-written calls)
 
 ### Phase 1: Runtime + generator
 
-- [ ] T1: Package setup and `createComponent` runtime
-- [ ] T2: Generator, `generate` target, build wiring
+- [x] T1: Package setup and `createComponent` runtime
+- [x] T2: Generator, `generate` target, build wiring
 
 ### Checkpoint A
 

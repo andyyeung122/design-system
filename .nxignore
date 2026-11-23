@@ -1,0 +1,2 @@
+# Generated wrappers are git-ignored, but Nx must still hash them and see their imports.
+!packages/*/src/generated/

@@ -13,10 +13,10 @@ Source: tasks/plan.md, spec/SPEC-react.md. All commands run from the repo root.
 - Configure TypeScript (`jsx: react-jsx`, DOM libs) and Vitest (projects `unit` for node and `browser` for Chromium).
 - Write `src/runtime/create-component.ts` and `src/runtime/create-component.spec.tsx`, using hand-written calls for `ds-input` and `ds-dialog`.
 
-- [ ] Properties are written only when they change. A controlled `value` keeps up with typing and with outside state, and an unchanged re-render keeps the cursor where it was (SC6)
-- [ ] Events: one call per native event, the handler receives the native event, swapping the handler doesn't fire twice, and unmounting removes the listener (SC5, for `input`, `change`, `ds-open`, `ds-close`)
-- [ ] `ref` gives the element, and `id`, `className`, `aria-*` and `data-*` pass through to it (SC7, SC8 part)
-- [ ] `npx nx test react` passes
+- [x] Properties are written only when they change. A controlled `value` keeps up with typing and with outside state, and an unchanged re-render keeps the cursor where it was (SC6)
+- [x] Events: one call per native event, the handler receives the native event, swapping the handler doesn't fire twice, and unmounting removes the listener (SC5, for `input`, `change`, `ds-open`, `ds-close`)
+- [x] `ref` gives the element, and `id`, `className`, `aria-*` and `data-*` pass through to it (SC7, SC8 part)
+- [x] `npx nx test react` passes
 - Files: `packages/react/{package.json,tsconfig*.json,vitest.config.mts,src/runtime/*}`, root `package.json`
 - Scope: M
 
@@ -27,17 +27,17 @@ Source: tasks/plan.md, spec/SPEC-react.md. All commands run from the repo root.
 - Add the Nx target `generate` (depends on `web-components:cem`; cached; outputs `src/generated`), and make `build`, `typecheck`, `lint` and `test` depend on it.
 - Git-ignore `packages/*/src/generated/`.
 
-- [ ] Fixture: only public, writable, non-static fields become props (including inherited ones, excluding read-only, static and `#private`), and `ds-tab-change` → `onDsTabChange`
-- [ ] SC1: 14 files plus `index.ts`; a second run gives identical bytes; a tag removed from the fixture has its stale file deleted
-- [ ] SC2: a missing manifest, or one with no custom elements, exits non-zero with a clear message
-- [ ] SC3: `npx nx build react --skip-nx-cache` shows `web-components:cem` → `react:generate` → `react:build`, and `dist/` has `.js` and `.d.ts` files
+- [x] Fixture: only public, writable, non-static fields become props (including inherited ones, excluding read-only, static and `#private`), and `ds-tab-change` → `onDsTabChange`
+- [x] SC1: 14 files plus `index.ts`; a second run gives identical bytes; a tag removed from the fixture has its stale file deleted
+- [x] SC2: a missing manifest, or one with no custom elements, exits non-zero with a clear message
+- [x] SC3: `npx nx build react --skip-nx-cache` shows `web-components:cem` → `react:generate` → `react:build`, and `dist/` has `.js` and `.d.ts` files
 - Files: `packages/react/scripts/*`, `packages/react/package.json`, `packages/react/src/index.ts`, `.gitignore`
 - Scope: M
 
 ## Checkpoint A
 
-- [ ] `npx nx run-many -t build test lint typecheck -p react` exits 0
-- [ ] Commit
+- [x] `npx nx run-many -t build test lint typecheck -p react` exits 0
+- [x] Commit
 
 ## T3: Behaviour across the generated components
 

@@ -5,6 +5,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": true,
   "exports": {
     "./package.json": "./package.json",
     ".": {
@@ -18,10 +19,62 @@
     "dist",
     "!**/*.tsbuildinfo"
   ],
-  "nx": {
-    "name": "react"
+  "peerDependencies": {
+    "react": ">=18"
   },
   "dependencies": {
-    "tslib": "^2.3.0"
+    "@design-system/web-components": "0.0.1"
+  },
+  "nx": {
+    "name": "react",
+    "targets": {
+      "generate": {
+        "command": "node scripts/generate.ts --manifest ../web-components/custom-elements.json --package @design-system/web-components --out src/generated",
+        "options": {
+          "cwd": "{projectRoot}"
+        },
+        "dependsOn": [
+          {
+            "projects": [
+              "web-components"
+            ],
+            "target": "cem"
+          }
+        ],
+        "inputs": [
+          "{projectRoot}/scripts/generate.ts",
+          {
+            "dependentTasksOutputFiles": "**/custom-elements.json"
+          }
+        ],
+        "outputs": [
+          "{projectRoot}/src/generated"
+        ],
+        "cache": true
+      },
+      "build": {
+        "dependsOn": [
+          "generate",
+          "^build"
+        ]
+      },
+      "typecheck": {
+        "dependsOn": [
+          "generate",
+          "^typecheck"
+        ]
+      },
+      "lint": {
+        "dependsOn": [
+          "generate"
+        ]
+      },
+      "test": {
+        "dependsOn": [
+          "generate",
+          "^build"
+        ]
+      }
+    }
   }
 }

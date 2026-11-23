@@ -56,3 +56,6 @@ vitest.config.*.timestamp*
 storybook-static
 # generated Custom Elements Manifests
 custom-elements.json
+
+# generated React wrappers (nx run <pkg>:generate)
+packages/*/src/generated/

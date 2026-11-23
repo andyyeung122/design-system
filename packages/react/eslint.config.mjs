@@ -11,6 +11,8 @@ export default [
           ignoredFiles: [
             '{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}',
             '{projectRoot}/vitest.config.{js,ts,mjs,mts}',
+            // Dev-time generator; its prettier import is a workspace dev dependency.
+            '{projectRoot}/scripts/**',
           ],
         },
       ],
