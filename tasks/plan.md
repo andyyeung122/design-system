@@ -33,7 +33,7 @@ T1 react ./runtime subpath (+ registers-nothing test)
 
 ### Checkpoint A
 
-- [ ] T3: Types, dependencies, script, full criteria pass
+- [x] T3: Types, dependencies, script, full criteria pass
 
 ### Checkpoint B: SPEC-react-charts SC1–SC9, then review with you
 
