@@ -27,7 +27,7 @@ T1 scaffold + DsCheckedAccessor (checkbox, switch) + browser tests
 
 ## Task List (details in tasks/todo.md)
 
-- [ ] T1: Angular library and DsCheckedAccessor
+- [x] T1: Angular library and DsCheckedAccessor
 - [ ] T2: DsValueAccessor, validation and reset
 
 ### Checkpoint A
@@ -38,13 +38,13 @@ T1 scaffold + DsCheckedAccessor (checkbox, switch) + browser tests
 
 ## Risks and Mitigations
 
-| Risk                                                                                                | Impact | Mitigation                                                                                                                                                                                                  |
-| --------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Nx Angular generator's Vitest setup uses jsdom, or doesn't support browser mode with Angular 22 | High   | This is the first thing T1 proves. Fallback: configure Vitest browser mode myself, with the Angular Vite plugin the generator installs. If neither works, I'll stop and ask before choosing another runner. |
-| ng-packagr rejects the workspace's TS settings (custom conditions, `module: nodenext`)              | Med    | `tsconfig.lib.json` keeps the generator's Angular settings and only extends the base for paths. T1 verifies with `nx build ngx`.                                                                            |
-| An element isn't upgraded when Angular first writes to it                                           | Med    | The package registers the six elements on import (decision 4). A T1 test writes before the first change detection.                                                                                          |
-| `ds-select` gets its model value before its `@for` options exist                                    | Med    | That's covered by the earlier `#picked` fix. SC6 is tested directly in T2.                                                                                                                                  |
-| Angular's own `RequiredValidator` also matches `[required][ngModel]` on `ds-input`                  | Low    | It uses the same `required` key as decision 2, so errors agree. The test checks the merged `errors` object.                                                                                                 |
+| Risk                                                                               | Impact       | Mitigation                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Nx Angular generator's Vitest setup                                            | **Happened** | Both of its runners were refused by a stale Nx version check (Vitest 5 is fine with `@angular/build` 22 and Analog 2.9). Generated with `--unitTestRunner=none`, then set up Vitest browser mode with Analog's Angular plugin by hand. |
+| ng-packagr and the workspace TS settings                                           | **Happened** | The generator refuses project references (angular#37276), so it ran with `NX_IGNORE_UNSUPPORTED_TS_SETUP`. ngx overrides `customConditions` (resolves web-components from dist), `emitDeclarationOnly` (NG4006) and `lib` (DOM).       |
+| An element isn't upgraded when Angular first writes to it                          | Med          | The package registers the six elements on import (decision 4). A T1 test writes before the first change detection.                                                                                                                     |
+| `ds-select` gets its model value before its `@for` options exist                   | Med          | That's covered by the earlier `#picked` fix. SC6 is tested directly in T2.                                                                                                                                                             |
+| Angular's own `RequiredValidator` also matches `[required][ngModel]` on `ds-input` | Low          | It uses the same `required` key as decision 2, so errors agree. The test checks the merged `errors` object.                                                                                                                            |
 
 ## Open Questions
 

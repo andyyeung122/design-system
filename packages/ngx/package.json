@@ -1,27 +1,55 @@
 {
   "name": "@design-system/ngx",
   "version": "0.0.1",
-  "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    "./package.json": "./package.json",
-    ".": {
-      "@design-system/source": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist",
-    "!**/*.tsbuildinfo"
-  ],
-  "nx": {
-    "name": "ngx"
+  "sideEffects": true,
+  "peerDependencies": {
+    "@angular/core": ">=22.0.0 <23.0.0",
+    "@angular/forms": ">=22.0.0 <23.0.0"
   },
   "dependencies": {
-    "tslib": "^2.3.0"
+    "@design-system/web-components": "0.0.1"
+  },
+  "nx": {
+    "name": "ngx",
+    "projectType": "library",
+    "sourceRoot": "packages/ngx/src",
+    "release": {
+      "version": {
+        "manifestRootsToUpdate": [
+          "{projectRoot}/dist"
+        ],
+        "currentVersionResolver": "git-tag",
+        "fallbackCurrentVersionResolver": "disk"
+      }
+    },
+    "targets": {
+      "build": {
+        "executor": "@nx/angular:package",
+        "outputs": [
+          "{projectRoot}/dist"
+        ],
+        "defaultConfiguration": "production",
+        "options": {
+          "project": "{projectRoot}/ng-package.json",
+          "tsConfig": "{projectRoot}/tsconfig.lib.json"
+        },
+        "configurations": {
+          "production": {
+            "tsConfig": "{projectRoot}/tsconfig.lib.prod.json"
+          },
+          "development": {}
+        }
+      },
+      "test": {
+        "dependsOn": [
+          "^build"
+        ]
+      },
+      "nx-release-publish": {
+        "options": {
+          "packageRoot": "{projectRoot}/dist"
+        }
+      }
+    }
   }
 }

@@ -10,12 +10,12 @@ Source: tasks/plan.md, spec/SPEC-ngx.md. All commands run from the repo root.
 - Set peers `@angular/core` and `@angular/forms` to `>=22.0.0 <23.0.0`; dependency `@design-system/web-components`.
 - Write `src/lib/elements.ts` (the six subpath imports), `src/lib/validity.ts` and `src/lib/checked-accessor.ts`, plus `DS_FORMS` in `src/index.ts`.
 
-- [ ] SC1: `npx nx build ngx` produces APF in `packages/ngx/dist` (`fesm2022`, `.d.ts`)
-- [ ] Tests run in Chromium, not jsdom (`ElementInternals` exists in a test)
-- [ ] SC2 (checkbox, switch): `[(ngModel)]` model → `checked`, and a click → model
-- [ ] SC3 (checkbox, switch): `formControl` `setValue`, `disable()`/`enable()`, touched on focusout
-- [ ] Writing before the first change detection still reaches the upgraded element
-- [ ] `validityErrors` unit test: `valueMissing` → `required`; other flags keep their names; valid → `null`
+- [x] SC1: `npx nx build ngx` produces APF in `packages/ngx/dist` (`fesm2022`, `.d.ts`)
+- [x] Tests run in Chromium, not jsdom (`ElementInternals` exists in a test)
+- [x] SC2 (checkbox, switch): `[(ngModel)]` model → `checked`, and a click → model
+- [x] SC3 (checkbox, switch): `formControl` `setValue`, `disable()`/`enable()`, touched on focusout
+- [x] Writing before the first change detection still reaches the upgraded element
+- [x] `validityErrors` unit test: `valueMissing` → `required`; other flags keep their names; valid → `null`
 - Files: `packages/ngx/**`, root `package.json`, `nx.json` (generator plugin entry)
 - Scope: M
 

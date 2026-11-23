@@ -7,3 +7,5 @@
 **/dist
 **/storybook-static
 **/custom-elements.json
+
+.angular

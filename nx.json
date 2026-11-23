@@ -67,7 +67,12 @@
     }
   ],
   "release": {
-    "projects": ["*", "!@design-system/source", "!storybook-host"],
+    "projects": [
+      "*",
+      "!@design-system/source",
+      "!storybook-host",
+      "!storybook-react"
+    ],
     "projectsRelationship": "independent",
     "version": {
       "preVersionCommand": "npx nx run-many -t build"
@@ -76,7 +81,21 @@
   "targetDefaults": {
     "test": {
       "dependsOn": ["^build"]
+    },
+    "@nx/angular:package": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
     }
   },
-  "analytics": false
+  "analytics": false,
+  "generators": {
+    "@nx/angular:library": {
+      "linter": "eslint",
+      "unitTestRunner": "none"
+    },
+    "@nx/angular:component": {
+      "style": "css"
+    }
+  }
 }

@@ -16,13 +16,13 @@
       "path": "./packages/react-charts"
     },
     {
-      "path": "./packages/ngx"
-    },
-    {
       "path": "./packages/storybook-host"
     },
     {
       "path": "./packages/storybook-react"
+    },
+    {
+      "path": "./packages/ngx"
     }
   ],
   "compilerOptions": {}
