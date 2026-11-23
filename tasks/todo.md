@@ -82,14 +82,14 @@ The group is the form control; radios are children. Roving tabindex, arrow keys 
 
 - [x] SC2, SC3 and SC4 covered by stories for all 6 form controls
 - [x] `npx nx run-many -t build test lint` exits 0
-- [ ] Commit
+- [x] Commit
 
 ## T8: `ds-dialog`
 
 Wraps a native `<dialog>`. `open` attribute/property, `show()`/`close()`, modal, Esc closes, focus goes back to the element focused before opening, fires `ds-open`/`ds-close`.
 
-- [ ] SC5 dialog: Esc closes it and focus returns to the opener
-- [ ] `ds-open`/`ds-close` fire once each per cycle
+- [x] SC5 dialog: Esc closes it and focus returns to the opener
+- [x] `ds-open`/`ds-close` fire once each per cycle
 - Files: `src/lib/dialog/*`
 - Scope: S
 
@@ -97,8 +97,8 @@ Wraps a native `<dialog>`. `open` attribute/property, `show()`/`close()`, modal,
 
 Tabs builds `role=tablist` buttons from each panel's `label`; panels get `role=tabpanel`. It fires `ds-tab-change` `{ index }`. A `selected` index attribute/property.
 
-- [ ] SC5 tabs: arrows and Home/End move and activate; only the active panel is visible
-- [ ] `aria-selected`, `aria-controls` and `aria-labelledby` are correct (axe passes)
+- [x] SC5 tabs: arrows and Home/End move and activate; only the active panel is visible
+- [x] `aria-selected`, `aria-controls` and `aria-labelledby` are correct (axe passes)
 - Files: `src/lib/tabs/*`
 - Scope: M
 

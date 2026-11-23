@@ -59,8 +59,8 @@ T4–T7 are independent of each other, and so are T8–T11.
 
 ### Phase 3: Non-form components
 
-- [ ] T8: `ds-dialog`
-- [ ] T9: `ds-tabs` + `ds-tab-panel`
+- [x] T8: `ds-dialog`
+- [x] T9: `ds-tabs` + `ds-tab-panel`
 - [ ] T10: `ds-tooltip`
 - [ ] T11: `ds-table`
 
