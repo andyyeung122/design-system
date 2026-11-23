@@ -1,7 +1,9 @@
-# Spec: web-components — V1
+# Spec: web-components — V1.1
 
 Status: APPROVED
-Module: `web-components` (see spec/capability-map.md). Depends on: `workspace` (done).
+
+> **V1.1 (2026-11-23):** Storybook and the story tests moved to `storybook-host` (port 4400, `npm run storybook`, `npx nx test storybook-host`). See spec/SPEC-storybook-host.md. This package keeps its stories and its node unit tests.
+> Module: `web-components` (see spec/capability-map.md). Depends on: `workspace` (done).
 
 ## Objective
 
@@ -30,7 +32,7 @@ A framework-agnostic library of basic, functional custom elements with **zero ru
 - **Form-associated custom elements** (`static formAssociated = true` + `ElementInternals`) for every form control. Native forms, `FormData`, reset and validity all work without a framework.
 - **Browser support:** last 2 versions of Chrome, Edge, Firefox and Safari (Safari 16.4+ for `ElementInternals`). No polyfills.
 - `@custom-elements-manifest/analyzer` (dev only) emits `custom-elements.json` from class members, `observedAttributes` and JSDoc.
-- Storybook 10 (`@storybook/web-components-vite`) on **port 4401**, with `@storybook/addon-docs` and `@storybook/addon-a11y`.
+- Storybook 10 (`@storybook/web-components-vite`), served by `storybook-host` on **port 4400**, with `@storybook/addon-docs` and `@storybook/addon-a11y`.
 - Tests: `@storybook/addon-vitest` (Vitest browser mode with Playwright Chromium, headless).
 - Nx: `@nx/storybook` for the Storybook targets.
 
@@ -39,9 +41,10 @@ New **dev** dependencies, which this spec's approval covers: `storybook`, `@stor
 ## Commands
 
 ```
-Storybook (dev):  npx nx storybook web-components            # http://localhost:4401
+Storybook (dev):  npm run storybook                          # storybook-host, http://localhost:4400
 Storybook build:  npx nx build-storybook web-components
-Tests:            npx nx test web-components                 # story play functions + a11y, headless Chromium
+Tests:            npx nx test storybook-host                 # story play functions + a11y, headless Chromium
+                  npx nx test web-components                 # node unit tests (deps, manifest)
 Manifest:         npx nx cem web-components                  # writes packages/web-components/custom-elements.json
 Build:            npx nx build web-components                # runs cem first; dist/ + custom-elements.json
 Lint:             npx nx lint web-components
@@ -62,11 +65,10 @@ packages/web-components/
       shared/
         form-control.ts           base class: ElementInternals value, reset, validity, disabled
         define.ts                 define-once helper (skips if the tag is already registered)
-  .storybook/
-    main.ts  preview.ts           preview loads custom-elements.json
+  stories/helpers.ts              shared story helpers (not published)
   custom-elements-manifest.config.mjs
   custom-elements.json            generated, git-ignored, shipped in the npm package
-  vitest.config.mts               storybook test project
+  vitest.config.mts               node unit tests
 ```
 
 Each component also has a subpath export: `@design-system/web-components/button` registers just that element. The root import registers all of them. package.json sets `"customElements": "custom-elements.json"` and `"sideEffects": true`.
@@ -149,13 +151,13 @@ define('ds-button', DsButton);
 
 ## Boundaries
 
-- Always: write the story test before or with the component; keep JSDoc complete so the manifest is complete; run `nx test web-components` before each commit.
+- Always: write the story test before or with the component; keep JSDoc complete so the manifest is complete; run `nx test web-components` and `nx test storybook-host` before each commit.
 - Ask first: changing a tag name, event name or public property once a component is committed (the adapters depend on them); adding new components.
 - Never: add a runtime dependency (`dependencies` or `peerDependencies`) to this package; depend on any framework (React, Angular); hand-edit `custom-elements.json`; disable an a11y rule to make a test pass without asking.
 
 ## Success Criteria
 
-1. All 14 tags register and render in Storybook at `http://localhost:4401`.
+1. All 14 tags register and render in Storybook at `http://localhost:4400` (storybook-host).
 2. **Forms:** inside a native `<form>`, `input`, `textarea`, `checkbox`, `radio-group`, `select` and `switch`:
    - (a) appear in `new FormData(form)` under their `name`
    - (b) go back to their initial value on `form.reset()`
@@ -168,7 +170,7 @@ define('ds-button', DsButton);
    - Radio group and tabs: arrow keys move the selection, and Home/End jump to the ends.
    - Dialog: Esc closes it and focus returns to the opener.
    - Tooltip: shows on focus and hides on Esc.
-6. `npx nx test web-components` exits 0 with every story's `play` passing and zero axe violations.
+6. `npx nx test storybook-host` exits 0 with every story's `play` passing and zero axe violations.
 7. `npx nx build web-components` emits `dist/` and a `custom-elements.json` that lists all 14 tags with their attributes, properties and events.
 8. **Zero dependencies:** the package's `package.json` has no `dependencies` or `peerDependencies`, and the built `dist/` has no bare-module imports. A check in the test target asserts both.
 9. A plain HTML page with `<script type="module">` importing the built package renders a working `ds-button` and `ds-input` with no framework. Storybook's web-components renderer is framework-free, so the `Default` stories count as this check.

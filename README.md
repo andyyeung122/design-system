@@ -9,6 +9,7 @@ Nx monorepo for a framework-agnostic web component library and its framework ada
 ```
 npm ci
 npx nx run-many -t build test lint
+npm run storybook                    # web components + charts, http://localhost:4400
 npx nx graph
 npx nx release --dry-run
 ```

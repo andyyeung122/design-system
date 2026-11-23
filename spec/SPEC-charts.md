@@ -1,7 +1,9 @@
-# Spec: charts — V1
+# Spec: charts — V1.1
 
 Status: APPROVED (review answers incorporated)
-Module: `charts` (see spec/capability-map.md). Depends on: `workspace` (done). It does **not** depend on `web-components`: the two are built and published separately.
+
+> **V1.1 (2026-11-23):** Storybook and the story tests moved to `storybook-host` (port 4400, `npm run storybook`, `npx nx test storybook-host`). See spec/SPEC-storybook-host.md. This package keeps its stories and its node unit tests.
+> Module: `charts` (see spec/capability-map.md). Depends on: `workspace` (done). It does **not** depend on `web-components`: the two are built and published separately.
 
 ## Objective
 
@@ -34,7 +36,7 @@ Basic, functional D3 charts shipped as framework-agnostic custom elements in `@d
 - TypeScript, built with Nx `tsc`. Output is ESM only. Types come from `@types/d3-*`, which are dev dependencies.
 - **Browser support:** the same as `web-components` (last 2 versions of Chrome, Edge, Firefox and Safari).
 - `@custom-elements-manifest/analyzer` emits `custom-elements.json`.
-- Storybook 10 (`@storybook/web-components-vite`) on **port 4402**, with addon-docs, addon-a11y (`test: 'error'`) and addon-vitest (headless Chromium). These are the same versions already in the workspace, so no new tooling is needed.
+- Storybook 10 (`@storybook/web-components-vite`), served by `storybook-host` on **port 4400**, with addon-docs, addon-a11y (`test: 'error'`) and addon-vitest (headless Chromium). These are the same versions already in the workspace, so no new tooling is needed.
 
 New dependencies, which this spec's approval covers:
 
@@ -44,9 +46,10 @@ New dependencies, which this spec's approval covers:
 ## Commands
 
 ```
-Storybook (dev):  npm run storybook:charts                 # = npx nx storybook charts, http://localhost:4402
+Storybook (dev):  npm run storybook                        # storybook-host, http://localhost:4400
 Storybook build:  npx nx build-storybook charts
-Tests:            npx nx test charts                       # story play functions + a11y + unit
+Tests:            npx nx test storybook-host               # story play functions + a11y
+                  npx nx test charts                       # node unit tests (deps, manifest)
 Manifest:         npx nx cem charts                        # writes packages/charts/custom-elements.json
 Build:            npx nx build charts                      # runs cem first; dist/ + custom-elements.json
 Lint:             npx nx lint charts
@@ -67,9 +70,9 @@ packages/charts/
         bar-chart.ts              class DsBarChart + define('ds-bar-chart', …)
         bar-chart.stories.ts
       line-chart/ …  pie-chart/ … same shape
-  .storybook/  main.ts  preview.ts  vitest.setup.ts  helpers.ts
+  stories/helpers.ts              shared story helpers (not published)
   custom-elements-manifest.config.mjs
-  vitest.config.mts               unit (node) + storybook (browser) projects
+  vitest.config.mts               node unit tests
 ```
 
 The `define()` and `attach()` helpers are copied (about 15 lines) rather than imported from `web-components`. That keeps the two packages independent, as the capability map requires.
@@ -132,13 +135,13 @@ define('ds-bar-chart', DsBarChart);
 
 ## Boundaries
 
-- Always: test with or before each chart; run `nx test charts` before each commit; keep JSDoc complete.
+- Always: test with or before each chart; run `nx test charts` and `nx test storybook-host` before each commit; keep JSDoc complete.
 - Ask first: adding any `dependencies` entry, or a peer dependency beyond the five D3 modules; changing a tag, attribute, event or `detail` shape once it's committed (`react-charts` depends on them); adding chart types.
 - Never: import from `@design-system/web-components` or any framework; use `.html()` or `innerHTML` with data; hand-edit `custom-elements.json`.
 
 ## Success Criteria
 
-1. `ds-bar-chart`, `ds-line-chart` and `ds-pie-chart` register and render in Storybook at `http://localhost:4402`.
+1. `ds-bar-chart`, `ds-line-chart` and `ds-pie-chart` register and render in Storybook at `http://localhost:4400` (storybook-host).
 2. **Rendering from data:**
    - (a) A bar chart with N rows and K y-keys renders N×K bars.
    - (b) A line chart renders K line paths, with x-axis ticks for its x values.
@@ -155,7 +158,7 @@ define('ds-bar-chart', DsBarChart);
 9. **Safe text:** a label like `<img src=x onerror=…>` renders as text in axes, legend, tooltip and table, and no element is created from it.
 10. **Dependencies:** `peerDependencies` are exactly the five `d3-*` modules, `dependencies` is empty, and `dist/` imports nothing else (checked by `deps.spec.ts`).
 11. `npx nx build charts` emits `dist/` and a `custom-elements.json` that lists the 3 tags with their attributes, properties and events. `nx build charts` builds nothing from `web-components`.
-12. `npx nx run-many -t build test lint` stays green for the whole workspace, and `npm run storybook:charts` starts on port 4402.
+12. `npx nx run-many -t build test lint` stays green for the whole workspace, and `npm run storybook` starts on port 4400.
 
 ## Out of Scope (Deferred)
 

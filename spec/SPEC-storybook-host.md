@@ -1,4 +1,4 @@
-# Spec: storybook-host — V1 (Status: APPROVED)
+# Spec: storybook-host — V1 (Status: IMPLEMENTED)
 
 Module: `storybook-host` (see spec/capability-map.md)
 
@@ -104,7 +104,7 @@ setCustomElementsManifest({
 
 ## Changes to shipped modules
 
-These edit the approved web-components and charts specs. After this ships, I'll fold the changes back into SPEC-web-components (port 4401 and story-tests sections) and SPEC-charts (SC1, SC12).
+Folded into SPEC-web-components and SPEC-charts as V1.1 (ports, commands, structure, test locations, SC1/SC6/SC12).
 
 ## Out of Scope (Deferred)
 
