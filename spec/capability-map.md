@@ -18,6 +18,7 @@ Decisions:
 - Chart engine: D3.
 - Components v1: button, input, checkbox, radio, select, textarea, switch, dialog, tabs, tooltip, table.
 - All publishable packages go to npm via `nx release`.
+- Runtime dependencies: `web-components` has zero. `charts` depends on D3. `react`, `react-charts` and `ngx` may depend on their frameworks and the libraries their Storybooks need.
 
 Notes:
 

@@ -89,11 +89,11 @@ Source: tasks/plan.md, spec/SPEC-workspace.md
 **Description:** Configure `release` in `nx.json` with independent versioning for the five publishable projects. Leave `storybook-host` out of the release groups.
 **Acceptance criteria:**
 
-- [ ] The dry run lists exactly the five publishable packages (skipped at user request)
-- [ ] `storybook-host` doesn't appear in the dry run (skipped at user request)
+- [~] The dry run lists exactly the five publishable packages (skipped at user request)
+- [~] `storybook-host` doesn't appear in the dry run (skipped at user request)
 - [x] Nothing is published and no git tags are created
       **Verification:**
-- [ ] `npx nx release --first-release --dry-run` output matches the criteria above (skipped at user request)
+- [~] `npx nx release --first-release --dry-run` output matches the criteria above (skipped at user request)
       **Dependencies:** T4, T5
       **Files likely touched:** `nx.json`
       **Estimated scope:** XS
@@ -102,6 +102,6 @@ Source: tasks/plan.md, spec/SPEC-workspace.md
 
 - [x] SC1: on a fresh clone, `npm ci && npx nx run-many -t build test lint` exits 0
 - [x] SC2: the graph shows exactly the 6 projects with no cycles
-- [ ] SC3: the release dry run lists 5 packages and excludes the host (not verified: dry run skipped at user request)
+- [~] SC3: the release dry run lists 5 packages and excludes the host (skipped at user request)
 - [x] SC4: `nx build charts` doesn't build `web-components`
 - [x] Commit, then review with the human before writing SPEC-web-components.md
