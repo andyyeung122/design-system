@@ -137,6 +137,7 @@ define('ds-button', DsButton);
 - Every public property is a getter/setter pair that reflects to an attribute, except rich data (`ds-table` `columns`/`rows`), which is property-only. Every public property, event, slot and part has a JSDoc tag (`@fires`, `@slot`, `@csspart`). The manifest, and therefore the React and Angular adapters, come from these tags.
 - **Events:** form controls fire native-style `input` (while editing) and `change` (on commit) events that bubble and are `composed`. The current value is on `event.target.value` (or `.checked`). The dialog fires `ds-open`/`ds-close`, and tabs fire `ds-tab-change` with `detail: { index }`. Event names never collide with React's synthetic names.
 - Shadow DOM everywhere, built from a module-level `<template>`. Styling stays minimal: a few CSS custom properties (`--ds-*`) for focus ring and spacing, set through one shared constructable stylesheet.
+- **Labels:** every form control has a `label` attribute that renders a `<label>` inside its shadow root, tied to the native control. An outside `<label for>` can't reach the native control inside shadow DOM, so axe would flag it as unnamed.
 
 ## Testing Strategy
 

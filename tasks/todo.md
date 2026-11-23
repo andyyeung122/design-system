@@ -1,107 +1,134 @@
-# Todo: workspace
+# Todo: web-components
 
-Source: tasks/plan.md, spec/SPEC-workspace.md
+Source: tasks/plan.md, spec/SPEC-web-components.md. All commands run from the repo root.
 
-## Task 1: Scaffold the Nx workspace into this folder and run git init
+## T1: Storybook 10 + addon-vitest + a11y + `ds-button`
 
-**Description:** Run `npx create-nx-workspace@latest design-system --template typescript` in the scratchpad, then copy the output into this folder without touching `spec/` or `tasks/`. Run `git init` and make the first commit (spec, plan and scaffold).
-**Acceptance criteria:**
+Configure Storybook for `web-components` (`@nx/storybook`, framework `@storybook/web-components-vite`, port 4401), with addon-docs, addon-a11y (`test: 'error'`) and addon-vitest in headless Chromium. Delete the placeholder lib and spec. Add `shared/define.ts` and `button/button.ts` plus stories: `Default`, `Disabled`, `Keyboard` (Enter/Space), `SubmitsForm`, `ResetsForm`.
 
-- [x] `nx.json`, the root `package.json`, `tsconfig.base.json` and `package-lock.json` exist at the repo root
-- [x] `spec/` and `tasks/` are unchanged
-- [x] The repo is on its own branch (not the default branch) with one commit
-      **Verification:**
-- [x] `npm ci` exits 0
-- [x] `npx nx --version` prints the pinned version
-- [x] `npx nx show projects` runs; it may print nothing at this point
-      **Dependencies:** None
-      **Files likely touched:** root config files (generated)
-      **Estimated scope:** S
+- [ ] `npx nx storybook web-components` serves on 4401 and shows the button
+- [ ] `npx nx test web-components` runs the 5 button stories in Chromium and exits 0
+- [ ] A deliberately broken assertion makes `nx test` fail (checked once, then reverted)
+- [ ] Each new dev dependency is from the spec's list
+- Files: `packages/web-components/{.storybook/main.ts,.storybook/preview.ts,vitest.config.mts,src/lib/shared/define.ts,src/lib/button/*}`
+- Scope: M
 
-## Task 2: Shared ESLint, Prettier and strict tsconfig
+## T2: Manifest target, wildcard exports, zero-deps check
 
-**Description:** Make sure the root has one ESLint flat config and one Prettier config shared by every project, and set `strict: true` in `tsconfig.base.json`. Keep whatever the template already provides. Add only what's missing.
-**Acceptance criteria:**
+Add the `cem` target (analyzer config), make `build` depend on it, git-ignore `custom-elements.json`, load it in `preview.ts`. In package.json: wildcard `./*` export, `customElements` field, `sideEffects: true`, remove `tslib`. Set `importHelpers: false`. Add `zero-deps.spec.ts`.
 
-- [x] `tsconfig.base.json` has `"strict": true`
-- [x] One root ESLint config and one root Prettier config exist, with no per-project copies
-      **Verification:**
-- [x] `npx nx run-many -t lint` exits 0 (no projects yet is fine)
-- [x] `npx prettier --check .` exits 0
-      **Dependencies:** T1
-      **Files likely touched:** `tsconfig.base.json`, `eslint.config.mjs`, `.prettierrc`
-      **Estimated scope:** XS
+- [ ] `npx nx build web-components` writes `dist/` and `custom-elements.json`. The manifest lists `ds-button` with its `disabled`/`type` attributes and its slot and part.
+- [ ] Storybook docs for `ds-button` show controls generated from the manifest
+- [ ] `zero-deps.spec.ts` passes; adding a fake `dependencies` entry makes it fail (checked once, then reverted)
+- [ ] `node -e "import('@design-system/web-components/button')"` resolves the path; it may throw on `document`, which is expected
+- Files: `packages/web-components/{package.json,project config,custom-elements-manifest.config.mjs,tsconfig.lib.json,src/zero-deps.spec.ts}`, `.gitignore`
+- Scope: M
 
-## Checkpoint A (after T1-T2)
+## Checkpoint A
 
-- [x] `npm ci && npx nx run-many -t build test lint` exits 0
-- [x] Commit
+- [ ] `npx nx run-many -t build test lint` exits 0
+- [ ] Commit
 
-## Task 3: `web-components` publishable placeholder (the recipe)
+## T3: `DsFormControl` base + `ds-input`
 
-**Description:** Run `npx nx g @nx/js:lib packages/web-components --bundler=tsc --publishable --unitTestRunner=vitest`. Set the package name to `@design-system/web-components` and `nx.name` to `web-components`. Export one constant and add one test. Record the exact generator command in the plan so T4 repeats it.
-**Acceptance criteria:**
+Build the shared base class (see plan decisions) and `ds-input`. Stories: `Default`, `FormParticipation` (FormData, reset, required/validity, disabled), `Events` (`input`/`change` bubble + composed, value on target), `Types`.
 
-- [x] `nx show projects` includes `web-components`
-- [x] `build`, `test` and `lint` targets exist and pass
-      **Verification:**
-- [x] `npx nx run web-components:build` exits 0 and writes `dist` output
-- [x] `npx nx run web-components:test` exits 0
-      **Dependencies:** T2
-      **Files likely touched:** `packages/web-components/{package.json,src/index.ts,src/index.spec.ts,tsconfig*.json}`
-      **Estimated scope:** S
+- [ ] SC2 (a)–(d) and SC4 pass for `ds-input`
+- [ ] The `label` attribute names the native input (no axe violation)
+- Files: `src/lib/shared/form-control.ts`, `src/lib/input/{input.ts,input.stories.ts}`
+- Scope: M
 
-## Task 4: `charts`, `react`, `react-charts`, `ngx` placeholders (same recipe)
+## T4: `ds-textarea` + `ds-checkbox`
 
-**Description:** Repeat the T3 command for the four remaining publishable modules, each with its matching `nx.name`.
-**Acceptance criteria:**
+Both extend `DsFormControl`. The checkbox adds `checked`/`indeterminate`; FormData gets `value` (default `"on"`) only when checked.
 
-- [x] All four projects appear in `nx show projects` under their module ids
-- [x] None depends on another (the graph has no edges yet)
-      **Verification:**
-- [x] `npx nx run-many -t build test lint -p charts react react-charts ngx` exits 0
-- [x] `npx nx build charts` builds only `charts` (check the task list in the output)
-      **Dependencies:** T3
-      **Files likely touched:** generated files in 4 package folders (one generator per folder, no hand edits beyond `nx.name`)
-      **Estimated scope:** M
+- [ ] SC2 and SC4 pass for both
+- [ ] The checkbox story toggles with a click and with Space
+- Files: `src/lib/textarea/*`, `src/lib/checkbox/*`
+- Scope: M
 
-## Task 5: `storybook-host` private placeholder
+## T5: `ds-switch`
 
-**Description:** Same generator, without `--publishable`. Set `"private": true` in its package.json.
-**Acceptance criteria:**
+Same contract as the checkbox, with `role="switch"` and `aria-checked`.
 
-- [x] `storybook-host` appears in `nx show projects`
-- [x] Its package.json has `"private": true`
-      **Verification:**
-- [x] `npx nx run-many -t build test lint -p storybook-host` exits 0
-      **Dependencies:** T3 (it can run alongside T4)
-      **Files likely touched:** `packages/storybook-host/*`
-      **Estimated scope:** S
+- [ ] SC2 and SC4 pass; axe passes; the role is `switch`
+- Files: `src/lib/switch/*`
+- Scope: S
 
-## Checkpoint B (after T3-T5)
+## Checkpoint B
 
-- [x] `npx nx show projects` prints exactly: web-components, charts, react, react-charts, ngx, storybook-host
-- [x] `npx nx graph --file=scratch-graph.json` shows no dependency edges and no cycles (delete the file afterwards)
-- [x] Commit
+- [ ] `npx nx test web-components` exits 0
+- [ ] Commit
 
-## Task 6: `nx release` config and a dry run
+## T6: `ds-radio-group` + `ds-radio`
 
-**Description:** Configure `release` in `nx.json` with independent versioning for the five publishable projects. Leave `storybook-host` out of the release groups.
-**Acceptance criteria:**
+The group is the form control; radios are children. Roving tabindex, arrow keys plus Home/End move selection and focus, and the group fires `input`/`change`.
 
-- [~] The dry run lists exactly the five publishable packages (skipped at user request)
-- [~] `storybook-host` doesn't appear in the dry run (skipped at user request)
-- [x] Nothing is published and no git tags are created
-      **Verification:**
-- [~] `npx nx release --first-release --dry-run` output matches the criteria above (skipped at user request)
-      **Dependencies:** T4, T5
-      **Files likely touched:** `nx.json`
-      **Estimated scope:** XS
+- [ ] SC2 and SC4 pass for the group
+- [ ] SC5 radio keyboard: arrows wrap, Home/End jump, Tab leaves the group
+- Files: `src/lib/radio-group/{radio-group.ts,radio-group.stories.ts}`
+- Scope: M
 
-## Checkpoint C: SPEC-workspace success criteria
+## T7: `ds-select` + `ds-option`
 
-- [x] SC1: on a fresh clone, `npm ci && npx nx run-many -t build test lint` exits 0
-- [x] SC2: the graph shows exactly the 6 projects with no cycles
-- [~] SC3: the release dry run lists 5 packages and excludes the host (skipped at user request)
-- [x] SC4: `nx build charts` doesn't build `web-components`
-- [x] Commit, then review with the human before writing SPEC-web-components.md
+`ds-option` is a data-only element. `ds-select` mirrors its children into a native `<select>` through a `MutationObserver` (children, `value`/`label`/`disabled`/`selected` attributes).
+
+- [ ] SC2 and SC4 pass
+- [ ] SC3: adding, removing or editing an option after render updates the native select; `selected` sets the initial value and reset goes back to it
+- Files: `src/lib/select/{select.ts,select.stories.ts}`
+- Scope: M
+
+## Checkpoint C: form criteria
+
+- [ ] SC2, SC3 and SC4 covered by stories for all 6 form controls
+- [ ] `npx nx run-many -t build test lint` exits 0
+- [ ] Commit
+
+## T8: `ds-dialog`
+
+Wraps a native `<dialog>`. `open` attribute/property, `show()`/`close()`, modal, Esc closes, focus goes back to the element focused before opening, fires `ds-open`/`ds-close`.
+
+- [ ] SC5 dialog: Esc closes it and focus returns to the opener
+- [ ] `ds-open`/`ds-close` fire once each per cycle
+- Files: `src/lib/dialog/*`
+- Scope: S
+
+## T9: `ds-tabs` + `ds-tab-panel`
+
+Tabs builds `role=tablist` buttons from each panel's `label`; panels get `role=tabpanel`. It fires `ds-tab-change` `{ index }`. A `selected` index attribute/property.
+
+- [ ] SC5 tabs: arrows and Home/End move and activate; only the active panel is visible
+- [ ] `aria-selected`, `aria-controls` and `aria-labelledby` are correct (axe passes)
+- Files: `src/lib/tabs/*`
+- Scope: M
+
+## T10: `ds-tooltip`
+
+`<ds-tooltip text="…"><anchor-element></ds-tooltip>`. Shows on hover and focus-in, hides on leave, blur and Esc. `role=tooltip`, linked by `aria-describedby`.
+
+- [ ] SC5 tooltip: shows on focus, hides on Esc
+- Files: `src/lib/tooltip/*`
+- Scope: S
+
+## T11: `ds-table`
+
+`columns: { key, header }[]` and `rows: Record<string, unknown>[]`, property-only, rendered as a native `<table>` with `<th scope="col">`. Values render as text only (never innerHTML).
+
+- [ ] Changing `rows` re-renders
+- [ ] A cell value containing `<img onerror>` renders as text (test included)
+- Files: `src/lib/table/*`
+- Scope: S
+
+## T12: Root index, manifest completeness, full criteria pass
+
+`src/index.ts` imports all 14. Add a manifest test asserting all 14 tags are present, each with its attributes, properties and events.
+
+- [ ] SC1: all 14 tags render in Storybook on 4401
+- [ ] SC6–SC10 pass
+- Files: `src/index.ts`, `src/manifest.spec.ts`
+- Scope: S
+
+## Checkpoint D
+
+- [ ] Every SPEC-web-components success criterion is ticked with the command that proves it
+- [ ] Commit, then review with you before writing SPEC-charts.md

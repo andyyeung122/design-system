@@ -1,71 +1,86 @@
-# Implementation Plan: workspace (Nx monorepo foundation)
+# Implementation Plan: web-components
 
-Source spec: spec/SPEC-workspace.md (approved)
-Module map: spec/capability-map.md
+Source spec: spec/SPEC-web-components.md (approved)
+Previous plan (workspace, complete): see git history, commit 594f8cf.
 
 ## Overview
 
-Scaffold an Nx "TypeScript Packages" workspace in this existing folder, add six placeholder projects named after the module ids, and wire `nx release` for the five publishable ones. No real component code. Each later module spec replaces its placeholder.
+Build 14 zero-dependency custom elements in `packages/web-components`, with Storybook 10 on port 4401, story play-function tests in headless Chromium, axe checks, and a Custom Elements Manifest. The work is sliced vertically: each task delivers one or two components complete with stories and tests. The tooling is proven first on `ds-button`.
 
 ## Architecture Decisions
 
-- **Scaffold in a temp folder, then copy in.** `create-nx-workspace` expects to create a fresh folder, and this one already holds `spec/`. Scaffolding into the scratchpad and copying the result here keeps `spec/` untouched.
-- **Project names = module ids.** In the new Nx TS setup the project name defaults to the package.json `name` (scoped). Each package.json sets `"nx": { "name": "<module-id>" }` so `nx build charts` works and the graph matches the map.
-- **Placeholder npm scope `@design-system`.** It is used only until you pick the real scope (open question). Changing it later is a find-and-replace in six package.json files. `nx release --dry-run` never publishes, so the placeholder is safe.
-- **Vitest for the placeholder `test` targets.** Storybook's test addon also runs on Vitest, so later modules reuse it rather than adding a second runner.
-- **Plain TS placeholders for `react`, `ngx` and `storybook-host`.** Their module specs regenerate them with the React and Angular Nx plugins. Converting an empty placeholder costs nothing, and adding those plugins now would pull in dependencies no V1 criterion needs.
-- **Local environment:** Node v26.13.0, npm 11.20.0, git 2.56. The folder is not a git repo yet. Task 1 runs `git init`.
+- **Tooling first, on a real component.** Storybook 10, Vitest 5 browser mode, Vite 8 and Nx 24 are all recent, so their compatibility is the biggest risk. T1 proves the whole chain (story → play → axe → `nx test`) on `ds-button` before any other component exists.
+- **One shared `DsFormControl` base class** (in `shared/form-control.ts`) owns `ElementInternals`, `name`, `value`, `disabled`, `required`, `label`, reset (`formResetCallback`), `formDisabledCallback`, validity, and `input`/`change` re-dispatch. Each control subclass only renders its native element and maps value in and out. `ds-input` (T3) builds this base; T4–T7 reuse it.
+- **One wildcard subpath export:** `"./*": "./dist/lib/*/*.js"` (plus the matching `types`). `@design-system/web-components/button` resolves to `dist/lib/button/button.js` with no per-component package.json edits. Paired tags share their parent's folder: `ds-radio` is in `radio-group/`, `ds-option` in `select/`, `ds-tab-panel` in `tabs/`.
+- **Zero-deps check as a Vitest node test** (`zero-deps.spec.ts`). It reads package.json and scans `dist/**/*.js` for bare imports. The check needs its own build, so its test project gets a `dependsOn: ["build"]` override.
+- **Manifest wiring:** an Nx `cem` target runs the analyzer; `build` depends on `cem`; Storybook's `preview.ts` imports the generated `custom-elements.json` (git-ignored).
+- **Tests run in Chromium only.** The spec supports Safari and Firefox too, but V1 tests only Chromium, since a cross-browser test matrix wasn't asked for. Shared code avoids anything outside the `ElementInternals` support in Safari 16.4+.
 
 ## Dependency Graph
 
 ```
-T1 scaffold + git
- └─ T2 shared lint/format/strict TS
-     └─ T3 first publishable placeholder (web-components): proves the recipe
-         ├─ T4 remaining publishable placeholders (charts, react, react-charts, ngx)
-         └─ T5 private placeholder (storybook-host)
-             └─ T6 nx release config (5 publishable, host excluded)
+T1 tooling + ds-button
+ └─ T2 manifest + exports + zero-deps check
+     ├─ T3 DsFormControl base + ds-input
+     │   ├─ T4 ds-textarea, ds-checkbox
+     │   ├─ T5 ds-switch
+     │   ├─ T6 ds-radio-group + ds-radio
+     │   └─ T7 ds-select + ds-option
+     ├─ T8  ds-dialog
+     ├─ T9  ds-tabs + ds-tab-panel
+     ├─ T10 ds-tooltip
+     └─ T11 ds-table
+T4–T11 ─ T12 final: index, manifest has 14 tags, all success criteria
 ```
 
-T4 and T5 are independent of each other. Everything else is sequential.
+T4–T7 are independent of each other, and so are T8–T11.
 
-## Task List
+## Task List (details in tasks/todo.md)
 
-See tasks/todo.md for acceptance criteria and verification.
+### Phase 1: Tooling
 
-### Phase 1: Foundation
+- [ ] T1: Storybook 10 + addon-vitest + a11y + `ds-button`
+- [ ] T2: Manifest target, wildcard exports, zero-deps check
 
-- [x] T1: Scaffold the Nx workspace into this folder and run git init
-- [x] T2: Shared ESLint, Prettier and strict tsconfig
+### Checkpoint A: the tooling chain works end to end
 
-### Checkpoint A (after T1-T2)
+### Phase 2: Form controls
 
-### Phase 2: Projects
+- [ ] T3: `DsFormControl` base + `ds-input`
+- [ ] T4: `ds-textarea` + `ds-checkbox`
+- [ ] T5: `ds-switch`
 
-- [x] T3: `web-components` publishable placeholder (the recipe)
-- [x] T4: `charts`, `react`, `react-charts`, `ngx` placeholders (same recipe)
-- [x] T5: `storybook-host` private placeholder
+### Checkpoint B
 
-### Checkpoint B (after T3-T5)
+- [ ] T6: `ds-radio-group` + `ds-radio`
+- [ ] T7: `ds-select` + `ds-option`
 
-### Phase 3: Release
+### Checkpoint C: all form criteria (SC2–SC4)
 
-- [x] T6: `nx release` config and a dry run
+### Phase 3: Non-form components
 
-### Checkpoint C: all SPEC-workspace success criteria
+- [ ] T8: `ds-dialog`
+- [ ] T9: `ds-tabs` + `ds-tab-panel`
+- [ ] T10: `ds-tooltip`
+- [ ] T11: `ds-table`
+
+### Phase 4: Finish
+
+- [ ] T12: Root index, manifest completeness, full success-criteria pass
+
+### Checkpoint D: SPEC-web-components SC1–SC10, then review with you
 
 ## Risks and Mitigations
 
-| Risk                                                           | Impact | Mitigation                                                                                                         |
-| -------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
-| Template output differs from the docs (Nx version drift)       | Med    | Pin the `create-nx-workspace` version used in T1 and record it in the plan. Re-check the Nx docs before T3 and T6. |
-| Node 26 is too new for some Nx or Angular tooling              | Med    | If T1 or the checkpoint fails on the engine version, stop and ask before installing another Node version.          |
-| Copying the scaffold clobbers `spec/` or `tasks/`              | High   | The scaffold has neither folder. Copy without overwrite and diff the file list before copying.                     |
-| Windows path or symlink quirks with npm workspaces             | Low    | Run every verification from PowerShell and from Git Bash once at Checkpoint C.                                     |
-| Project name ≠ module id breaks later `nx build <id>` commands | Med    | Checkpoint B asserts `nx show projects` equals the six ids exactly.                                                |
+| Risk                                                                                            | Impact | Mitigation                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storybook 10 / addon-vitest doesn't support Vitest 5 or Vite 8 yet                              | High   | T1 finds out first. If it's incompatible, stop and ask (options: pin Vitest/Vite to the versions Storybook supports for this package, or use the Storybook test-runner). Never downgrade the whole workspace silently. |
+| Nx's `@nx/vitest` plugin infers conflicting `test` targets from `vite.config` + `vitest.config` | Med    | Keep one `vitest.config.mts` with two projects (storybook browser + node unit). Verify with `nx show project web-components`.                                                                                          |
+| Playwright's Chromium download is blocked on this machine                                       | Med    | `npx playwright install chromium` in T1. If it fails, stop and ask.                                                                                                                                                    |
+| axe flags shadow-DOM form controls as unlabeled                                                 | Med    | The `label` attribute convention (added to the spec). Every form-control story sets a label.                                                                                                                           |
+| `formResetCallback` / `formDisabledCallback` behave differently across browsers                 | Low    | Only tested in Chromium for V1 (see decisions). Code uses only spec-standard callbacks.                                                                                                                                |
+| Analyzer misses getter/setter properties or `@fires` on plain classes                           | Med    | T2 asserts on the manifest contents for `ds-button`. T12 asserts all 14 tags.                                                                                                                                          |
 
-## Open Questions (carried from the spec; none block this plan)
+## Open Questions
 
-1. Real npm scope (it replaces `@design-system` before the first real publish).
-2. Whether you have an npm account or org already (needed only for a real publish, which this module doesn't do).
-3. Windows-only dev, or also macOS/Linux?
+None.
