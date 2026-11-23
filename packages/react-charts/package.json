@@ -5,6 +5,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": true,
   "exports": {
     "./package.json": "./package.json",
     ".": {
@@ -18,10 +19,67 @@
     "dist",
     "!**/*.tsbuildinfo"
   ],
-  "nx": {
-    "name": "react-charts"
+  "peerDependencies": {
+    "d3-array": "^3.0.0",
+    "d3-axis": "^3.0.0",
+    "d3-scale": "^4.0.0",
+    "d3-selection": "^3.0.0",
+    "d3-shape": "^3.0.0",
+    "react": ">=18"
   },
   "dependencies": {
-    "tslib": "^2.3.0"
+    "@design-system/charts": "0.0.1",
+    "@design-system/react": "0.0.1"
+  },
+  "nx": {
+    "name": "react-charts",
+    "targets": {
+      "generate": {
+        "command": "node ../react/scripts/generate.ts --manifest ../charts/custom-elements.json --package @design-system/charts --out src/generated --runtime @design-system/react/runtime",
+        "options": {
+          "cwd": "{projectRoot}"
+        },
+        "dependsOn": [
+          {
+            "projects": [
+              "charts"
+            ],
+            "target": "cem"
+          }
+        ],
+        "inputs": [
+          "{workspaceRoot}/packages/react/scripts/generate.ts",
+          {
+            "dependentTasksOutputFiles": "**/custom-elements.json"
+          }
+        ],
+        "outputs": [
+          "{projectRoot}/src/generated"
+        ],
+        "cache": true
+      },
+      "build": {
+        "dependsOn": [
+          "generate",
+          "^build"
+        ]
+      },
+      "typecheck": {
+        "dependsOn": [
+          "generate",
+          "^typecheck"
+        ]
+      },
+      "lint": {
+        "dependsOn": [
+          "generate"
+        ]
+      },
+      "test": {
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
   }
 }

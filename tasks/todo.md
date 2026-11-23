@@ -22,18 +22,18 @@ Source: tasks/plan.md, spec/SPEC-react-charts.md. All commands run from the repo
 - Copy the tsconfig, vitest and eslint configs and `test/render.tsx` from react.
 - Write `src/index.ts` and `src/charts.spec.tsx`.
 
-- [ ] SC1: `nx run react-charts:generate` writes 3 wrappers plus `index.ts`, importing `@design-system/charts/<chart>` and `@design-system/react/runtime`
-- [ ] SC2: `nx build react-charts --skip-nx-cache` runs `charts:cem` → `react-charts:generate` → `react-charts:build`, with `react:build` before it
-- [ ] SC3: BarChart with 2 `yKeys` × 4 rows draws 8 bars; new `data` re-renders; `PieChart innerRadius={0.5}` leaves the centre empty
-- [ ] SC4: clicking a bar calls `onDsChartClick` once with `detail` equal to `{ datum, index, key }`
-- [ ] SC5: `ref` gives the element; `className` lands as `class`; `style={{ width: 300 }}` leads to an SVG width of 300
+- [x] SC1: `nx run react-charts:generate` writes 3 wrappers plus `index.ts`, importing `@design-system/charts/<chart>` and `@design-system/react/runtime`
+- [x] SC2: `nx build react-charts --skip-nx-cache` runs `charts:cem` → `react-charts:generate` → `react-charts:build`, with `react:build` before it
+- [x] SC3: BarChart with 2 `yKeys` × 4 rows draws 8 bars; new `data` re-renders; `PieChart innerRadius={0.5}` leaves the centre empty
+- [x] SC4: clicking a bar calls `onDsChartClick` once with `detail` equal to `{ datum, index, key }`
+- [x] SC5: `ref` gives the element; `className` lands as `class`; `style={{ width: 300 }}` leads to an SVG width of 300
 - Files: `packages/react-charts/**`
 - Scope: M
 
 ## Checkpoint A
 
-- [ ] `npx nx run-many -t build test lint typecheck -p react react-charts` exits 0
-- [ ] Commit
+- [x] `npx nx run-many -t build test lint typecheck -p react react-charts` exits 0
+- [x] Commit
 
 ## T3: Types, dependencies, script, full criteria pass
 

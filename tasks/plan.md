@@ -29,7 +29,7 @@ T1 react ./runtime subpath (+ registers-nothing test)
 ## Task List (details in tasks/todo.md)
 
 - [x] T1: `@design-system/react/runtime` subpath
-- [ ] T2: react-charts package and chart behaviour
+- [x] T2: react-charts package and chart behaviour
 
 ### Checkpoint A
 

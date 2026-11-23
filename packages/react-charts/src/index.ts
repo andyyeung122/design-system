@@ -1,1 +1,1 @@
-export * from './lib/react-charts.js';
+export * from './generated/index.js';
