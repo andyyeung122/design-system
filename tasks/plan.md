@@ -1,85 +1,85 @@
-# Implementation Plan: web-components
+# Implementation Plan: charts
 
-Source spec: spec/SPEC-web-components.md (approved)
-Previous plan (workspace, complete): see git history, commit 594f8cf.
+Source spec: spec/SPEC-charts.md (approved)
+Previous plan (web-components, complete): see git history, commit e235014.
 
 ## Overview
 
-Build 14 zero-dependency custom elements in `packages/web-components`, with Storybook 10 on port 4401, story play-function tests in headless Chromium, axe checks, and a Custom Elements Manifest. The work is sliced vertically: each task delivers one or two components complete with stories and tests. The tooling is proven first on `ds-button`.
+Build `ds-bar-chart`, `ds-line-chart` and `ds-pie-chart` in `packages/charts` on one shared `DsChart` base, with D3 as peer dependencies, Storybook on port 4402, and the same story-test and manifest setup as `web-components`. The bar chart is built first and drives every shared feature (empty state, table, legend, tooltip, click, resize, batching). Line and pie then only add their `draw()`.
 
 ## Architecture Decisions
 
-- **Tooling first, on a real component.** Storybook 10, Vitest 5 browser mode, Vite 8 and Nx 24 are all recent, so their compatibility is the biggest risk. T1 proves the whole chain (story → play → axe → `nx test`) on `ds-button` before any other component exists.
-- **One shared `DsFormControl` base class** (in `shared/form-control.ts`) owns `ElementInternals`, `name`, `value`, `disabled`, `required`, `label`, reset (`formResetCallback`), `formDisabledCallback`, validity, and `input`/`change` re-dispatch. Each control subclass only renders its native element and maps value in and out. `ds-input` (T3) builds this base; T4–T7 reuse it.
-- **One wildcard subpath export:** `"./*": "./dist/lib/*/*.js"` (plus the matching `types`). `@design-system/web-components/button` resolves to `dist/lib/button/button.js` with no per-component package.json edits. Paired tags share their parent's folder: `ds-radio` is in `radio-group/`, `ds-option` in `select/`, `ds-tab-panel` in `tabs/`.
-- **Zero-deps check as a Vitest node test** (`zero-deps.spec.ts`). It reads package.json and scans `dist/**/*.js` for bare imports. The check needs its own build, so its test project gets a `dependsOn: ["build"]` override.
-- **Manifest wiring:** an Nx `cem` target runs the analyzer; `build` depends on `cem`; Storybook's `preview.ts` imports the generated `custom-elements.json` (git-ignored).
-- **Tests run in Chromium only.** The spec supports Safari and Firefox too, but V1 tests only Chromium, since a cross-browser test matrix wasn't asked for. Shared code avoids anything outside the `ElementInternals` support in Safari 16.4+.
+- **Copy the web-components tooling, don't share it.** The `.storybook/` config, `vitest.config.mts`, the `cem` target and the deps/manifest tests are copied and adapted. Shared config would couple two packages the map keeps separate. It's about 80 lines, and the patterns are already proven.
+- **`DsChart` owns the lifecycle; subclasses only `draw()`.** The base class handles:
+  - `data` (property, including when it's set before the element is defined)
+  - `label` / `height`
+  - a `ResizeObserver` on the host (`display: block`, width taken from `clientWidth`)
+  - one `requestAnimationFrame` render per batch of changes
+  - the empty state
+  - the hidden table
+  - the legend
+  - the tooltip
+  - `ds-chart-click`
+  - colors
+
+  `draw(frame)` gets a cleared `<g>` inside the margins, the inner width and height, the data, the series keys and `color(i)`. It returns nothing. Marks get their hover and click wiring through one base helper, `this.interactive(selection, info)`, so tooltip and click behave the same in all three charts.
+
+- **Colors are CSS custom properties.** `color(i)` returns `var(--ds-chart-color-N, <default>)`, which is set as the SVG `fill`/`stroke`. Consumers can override it without JavaScript, and there's no `d3-scale-chromatic` dependency.
+- **Tooltip:** one absolutely positioned `<div part="tooltip">` in the shadow root, written with `textContent` and positioned from the pointer event. It's hidden on `pointerleave`.
+- **Hidden table:** a visually hidden native `<table>` built from `data` and the series keys, with `textContent` only. axe checks it like any other table.
+- **Scales:** bar uses `scaleBand` (categories) with an inner `scaleBand` for groups and `scaleLinear` for y. Line uses `scaleTime` when every x is a `Date`, otherwise `scalePoint`. Pie uses `pie()` + `arc()` with `innerRadius = inner-radius × outer radius`.
+- **D3 as peer dependencies:** the five modules go into charts' `peerDependencies` (`^` the current majors) and into the root `devDependencies`. The root copy lets the workspace build, test and run Storybook without each package installing D3.
+- **Donut check by geometry:** the test calls `elementFromPoint` at the chart's centre. With a donut it hits the SVG background, and with a plain pie it hits an arc. That tests real rendering, not an internal attribute.
+- **Tests wait with `waitFor`,** because rendering happens in `requestAnimationFrame`. There's no `updateComplete` API: the spec doesn't include one, and adding it would widen the public API.
 
 ## Dependency Graph
 
 ```
-T1 tooling + ds-button
- └─ T2 manifest + exports + zero-deps check
-     ├─ T3 DsFormControl base + ds-input
-     │   ├─ T4 ds-textarea, ds-checkbox
-     │   ├─ T5 ds-switch
-     │   ├─ T6 ds-radio-group + ds-radio
-     │   └─ T7 ds-select + ds-option
-     ├─ T8  ds-dialog
-     ├─ T9  ds-tabs + ds-tab-panel
-     ├─ T10 ds-tooltip
-     └─ T11 ds-table
-T4–T11 ─ T12 final: index, manifest has 14 tags, all success criteria
+T1 tooling + DsChart core + bar (single series, empty state)
+ └─ T2 table + legend + colors + multi-series bar + safe text
+     └─ T3 tooltip + click
+         └─ T4 resize + update batching proven on bar
+             ├─ T5 ds-line-chart
+             └─ T6 ds-pie-chart
+T5, T6 ─ T7 manifest test, index, npm script, full criteria pass
 ```
 
-T4–T7 are independent of each other, and so are T8–T11.
+T5 and T6 are independent of each other.
 
 ## Task List (details in tasks/todo.md)
 
-### Phase 1: Tooling
+### Phase 1: Bar chart + shared base
 
-- [x] T1: Storybook 10 + addon-vitest + a11y + `ds-button`
-- [x] T2: Manifest target, wildcard exports, zero-deps check
+- [ ] T1: Tooling, peer deps, `DsChart` core, `ds-bar-chart` single series + empty state
+- [ ] T2: Hidden table, legend, colors, grouped bars, safe text
 
-### Checkpoint A: the tooling chain works end to end
+### Checkpoint A
 
-### Phase 2: Form controls
+- [ ] T3: Tooltip and `ds-chart-click`
+- [ ] T4: Resize and render batching
 
-- [x] T3: `DsFormControl` base + `ds-input`
-- [x] T4: `ds-textarea` + `ds-checkbox`
-- [x] T5: `ds-switch`
+### Checkpoint B: the bar chart meets every chart criterion
 
-### Checkpoint B
+### Phase 2: Other charts
 
-- [x] T6: `ds-radio-group` + `ds-radio`
-- [x] T7: `ds-select` + `ds-option`
+- [ ] T5: `ds-line-chart`
+- [ ] T6: `ds-pie-chart` (+ donut)
 
-### Checkpoint C: all form criteria (SC2–SC4)
+### Phase 3: Finish
 
-### Phase 3: Non-form components
+- [ ] T7: Manifest test, root index, `storybook:charts` script, full criteria pass
 
-- [x] T8: `ds-dialog`
-- [x] T9: `ds-tabs` + `ds-tab-panel`
-- [x] T10: `ds-tooltip`
-- [x] T11: `ds-table`
-
-### Phase 4: Finish
-
-- [x] T12: Root index, manifest completeness, full success-criteria pass
-
-### Checkpoint D: SPEC-web-components SC1–SC10, then review with you
+### Checkpoint C: SPEC-charts SC1–SC12, then review with you
 
 ## Risks and Mitigations
 
-| Risk                                                                                            | Impact | Mitigation                                                                                                                                                                                                             |
-| ----------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Storybook 10 / addon-vitest doesn't support Vitest 5 or Vite 8 yet                              | High   | T1 finds out first. If it's incompatible, stop and ask (options: pin Vitest/Vite to the versions Storybook supports for this package, or use the Storybook test-runner). Never downgrade the whole workspace silently. |
-| Nx's `@nx/vitest` plugin infers conflicting `test` targets from `vite.config` + `vitest.config` | Med    | Keep one `vitest.config.mts` with two projects (storybook browser + node unit). Verify with `nx show project web-components`.                                                                                          |
-| Playwright's Chromium download is blocked on this machine                                       | Med    | `npx playwright install chromium` in T1. If it fails, stop and ask.                                                                                                                                                    |
-| axe flags shadow-DOM form controls as unlabeled                                                 | Med    | The `label` attribute convention (added to the spec). Every form-control story sets a label.                                                                                                                           |
-| `formResetCallback` / `formDisabledCallback` behave differently across browsers                 | Low    | Only tested in Chromium for V1 (see decisions). Code uses only spec-standard callbacks.                                                                                                                                |
-| Analyzer misses getter/setter properties or `@fires` on plain classes                           | Med    | T2 asserts on the manifest contents for `ds-button`. T12 asserts all 14 tags.                                                                                                                                          |
+| Risk                                                                                            | Impact | Mitigation                                                                                                                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A chart with a hidden `<table>` and an SVG fails axe (e.g. `svg-img-alt`, or duplicate content) | Med    | T1 gives the SVG `role="img"` + `aria-label`. T2 adds the table and checks axe in the same task. If axe objects, stop and adjust before more charts copy the pattern.                                                                                                             |
+| `ResizeObserver` loops or never fires in headless Chromium                                      | Med    | T4 tests it by changing the wrapper's style width and waiting with `waitFor`. The observer only schedules a frame and never writes size synchronously.                                                                                                                            |
+| Simulated pointer events don't reach SVG elements inside shadow DOM                             | Med    | Marks get `pointerenter`/`pointerleave`/`click` listeners directly, and tests target the mark elements (`shadowRoot.querySelectorAll('rect')`). If `userEvent.hover` can't reach them, dispatch the same pointer events the browser would, as `web-components` does for `change`. |
+| Peer-only D3 breaks Vite's dependency pre-bundling in Storybook                                 | Low    | The root dev install gives Vite a resolvable copy. Checked in T1 when Storybook first starts.                                                                                                                                                                                     |
+| Time-scale tick text varies by locale or timezone, so tests flake                               | Low    | Line tests assert the tick count and that the first/last ticks fall inside the data range, not exact strings.                                                                                                                                                                     |
 
 ## Open Questions
 
