@@ -1,4 +1,4 @@
-# Spec: ngx — V1 (Status: APPROVED)
+# Spec: ngx — V1 (Status: IMPLEMENTED)
 
 Module: `ngx` (see spec/capability-map.md)
 

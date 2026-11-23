@@ -32,7 +32,7 @@ T1 scaffold + DsCheckedAccessor (checkbox, switch) + browser tests
 
 ### Checkpoint A
 
-- [ ] T3: Manifest coverage, dependencies, fresh clone
+- [x] T3: Manifest coverage, dependencies, fresh clone
 
 ### Checkpoint B: SPEC-ngx SC1–SC9, then review with you
 
