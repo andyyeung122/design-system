@@ -43,13 +43,26 @@ Source: tasks/plan.md, spec/SPEC-storybook-react.md. All commands run from the r
 
 ## T4: Fresh clone, workspace, criteria pass
 
-- [ ] SC7: a fresh clone runs `npm ci`, `npx nx build-storybook storybook-react` and `npx nx test storybook-react --skip-nx-cache`
-- [ ] `npx nx run-many -t build test lint typecheck` is green
-- [ ] README: the Storybook section lists the three scripts
+- [x] SC7: a fresh clone runs `npm ci`, `npx nx build-storybook storybook-react` and `npx nx test storybook-react --skip-nx-cache`
+- [x] `npx nx run-many -t build test lint typecheck` is green
+- [x] README: the Storybook section lists the three scripts
 - Files: `README.md`, `tasks/todo.md`
 - Scope: S
 
 ## Checkpoint B
 
-- [ ] Every SPEC-storybook-react criterion is ticked with its proof
+- [x] Every SPEC-storybook-react criterion is ticked with its proof
 - [ ] Commit, then review with you before the ngx spec
+
+### Evidence (2026-11-23)
+
+| SC            | Proof                                                                                                                                                                                                                                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1             | `npm run storybook` → 4400 + 4403; `npm run storybook:react` → 4403 only (4400 refused); `npm run storybook:host` → 4400 only (4403 refused)                                                                                                                                                                            |
+| 2             | 4403 `index.json`: 24 stories + 17 docs; 14 `Components/*`, 3 `Charts/*`; React-specific: Input/Select Controlled, Dialog OpenWithState, Tabs WithState, Table FromState, Bar Chart UpdatesWithState + ClickToSelect                                                                                                    |
+| 3             | Playwright (`check-composition.mjs`, scratchpad): your order (`storybook:react`, then `storybook:host`) → React section with 19 entries, `react_components-input--controlled` renders from 4403; same with `npm run storybook` (ref `server-checked`). Static host build: `REFS = {}`, 0 files mention `localhost:4403` |
+| 3, host first | React section stays empty, also after a reload: the startup ref check is `unknown`, and the credentialed fetch is refused by the `*` CORS header. Restarting the host fixes it. Spec decision 9                                                                                                                         |
+| 4             | `nx test storybook-react`: 24 passed, axe `test: 'error'`; probes: `toBe('Wrong')` → 1 failed; Dialog without `onDsClose` + Tabs without `onDsTabChange` → 2 failed; all reverted (`cmp`)                                                                                                                               |
+| 5             | The 7 stories' `play` functions assert each round-trip (`<output>` text, bar counts, table rows, `dialog.open`)                                                                                                                                                                                                         |
+| 6             | Input docs table: props `label name placeholder type value disabled required`, events `onInput onChange`; no React HTML attributes (manifest enhancer, spec decision 8)                                                                                                                                                 |
+| 7             | Fresh clone + `npm ci` → `nx run-many -t build-storybook test typecheck -p storybook-react --skip-nx-cache` green; workspace `build test lint typecheck` green (7 projects)                                                                                                                                             |

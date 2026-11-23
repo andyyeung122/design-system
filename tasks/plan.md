@@ -32,7 +32,7 @@ T1 scaffold + config + Input stories (test, 4403)
 ### Checkpoint A
 
 - [x] T3: Host composition and root scripts
-- [ ] T4: Fresh clone, workspace, criteria pass
+- [x] T4: Fresh clone, workspace, criteria pass
 
 ### Checkpoint B: SPEC-storybook-react SC1–SC7, then review with you
 
