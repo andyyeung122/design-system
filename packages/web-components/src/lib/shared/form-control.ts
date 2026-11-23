@@ -122,7 +122,9 @@ export abstract class DsFormControl extends HTMLElement {
   protected sync(): void {
     this.internals.setFormValue(this.formValue());
     const v = this.control.validity;
-    if (v.valid) {
+    // A disabled native control is barred from validation and reports no message,
+    // which setValidity() rejects; the host is barred too, so it counts as valid.
+    if (v.valid || !this.control.willValidate) {
       this.internals.setValidity({});
       return;
     }

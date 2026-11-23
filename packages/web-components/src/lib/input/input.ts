@@ -1,5 +1,5 @@
 import { define } from '../shared/define.js';
-import { DsFormControl } from '../shared/form-control.js';
+import { DsTextField } from '../shared/text-field.js';
 
 const template = document.createElement('template');
 template.innerHTML = `<label part="label" for="control"></label><input part="input" id="control">`;
@@ -23,7 +23,7 @@ export type DsInputType = (typeof TYPES)[number];
  * @csspart label - The label.
  * @csspart input - The inner native input.
  */
-export class DsInput extends DsFormControl {
+export class DsInput extends DsTextField {
   // Every reflected property is listed so the manifest records its attribute.
   static observedAttributes = [
     'name',
@@ -31,28 +31,14 @@ export class DsInput extends DsFormControl {
     'required',
     'label',
     'value',
-    'type',
     'placeholder',
+    'type',
   ];
 
   declare protected readonly control: HTMLInputElement;
-  #dirty = false;
 
   constructor() {
     super(template);
-    this.control.addEventListener('input', () => {
-      this.#dirty = true;
-      this.sync();
-    });
-  }
-
-  /** Current value. The `value` attribute is the initial value that reset restores. */
-  get value(): string {
-    return this.control.value;
-  }
-  set value(value: string) {
-    this.control.value = value;
-    this.sync();
   }
 
   /** Input type. Reflects to the `type` attribute. */
@@ -64,30 +50,9 @@ export class DsInput extends DsFormControl {
     this.setAttribute('type', value);
   }
 
-  /** Hint shown while empty. Reflects to the `placeholder` attribute. */
-  get placeholder(): string {
-    return this.getAttribute('placeholder') ?? '';
-  }
-  set placeholder(value: string) {
-    this.setAttribute('placeholder', value);
-  }
-
   override attributeChangedCallback(name: string): void {
     if (name === 'type') this.control.type = this.type;
-    if (name === 'placeholder') this.control.placeholder = this.placeholder;
-    // Like native inputs, the attribute only moves the value until the user edits.
-    if (name === 'value' && !this.#dirty)
-      this.control.value = this.getAttribute('value') ?? '';
     super.attributeChangedCallback(name);
-  }
-
-  protected formValue(): string {
-    return this.control.value;
-  }
-
-  protected resetValue(): void {
-    this.#dirty = false;
-    this.control.value = this.getAttribute('value') ?? '';
   }
 }
 

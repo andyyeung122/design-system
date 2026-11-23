@@ -42,8 +42,8 @@ Build the shared base class (see plan decisions) and `ds-input`. Stories: `Defau
 
 Both extend `DsFormControl`. The checkbox adds `checked`/`indeterminate`; FormData gets `value` (default `"on"`) only when checked.
 
-- [ ] SC2 and SC4 pass for both
-- [ ] The checkbox story toggles with a click and with Space
+- [x] SC2 and SC4 pass for both
+- [x] The checkbox story toggles with a click and with Space
 - Files: `src/lib/textarea/*`, `src/lib/checkbox/*`
 - Scope: M
 
@@ -51,14 +51,14 @@ Both extend `DsFormControl`. The checkbox adds `checked`/`indeterminate`; FormDa
 
 Same contract as the checkbox, with `role="switch"` and `aria-checked`.
 
-- [ ] SC2 and SC4 pass; axe passes; the role is `switch`
+- [x] SC2 and SC4 pass; axe passes; the role is `switch`
 - Files: `src/lib/switch/*`
 - Scope: S
 
 ## Checkpoint B
 
-- [ ] `npx nx test web-components` exits 0
-- [ ] Commit
+- [x] `npx nx test web-components` exits 0
+- [x] Commit
 
 ## T6: `ds-radio-group` + `ds-radio`
 
