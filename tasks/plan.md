@@ -39,7 +39,7 @@ T4–T7 are independent of each other, and so are T8–T11.
 
 ### Phase 1: Tooling
 
-- [ ] T1: Storybook 10 + addon-vitest + a11y + `ds-button`
+- [x] T1: Storybook 10 + addon-vitest + a11y + `ds-button`
 - [ ] T2: Manifest target, wildcard exports, zero-deps check
 
 ### Checkpoint A: the tooling chain works end to end

@@ -1,1 +1,1 @@
-export * from './lib/web-components.js';
+export * from './lib/button/button.js';

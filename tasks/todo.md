@@ -6,10 +6,10 @@ Source: tasks/plan.md, spec/SPEC-web-components.md. All commands run from the re
 
 Configure Storybook for `web-components` (`@nx/storybook`, framework `@storybook/web-components-vite`, port 4401), with addon-docs, addon-a11y (`test: 'error'`) and addon-vitest in headless Chromium. Delete the placeholder lib and spec. Add `shared/define.ts` and `button/button.ts` plus stories: `Default`, `Disabled`, `Keyboard` (Enter/Space), `SubmitsForm`, `ResetsForm`.
 
-- [ ] `npx nx storybook web-components` serves on 4401 and shows the button
-- [ ] `npx nx test web-components` runs the 5 button stories in Chromium and exits 0
-- [ ] A deliberately broken assertion makes `nx test` fail (checked once, then reverted)
-- [ ] Each new dev dependency is from the spec's list
+- [x] `npx nx storybook web-components` serves on 4401 and shows the button
+- [x] `npx nx test web-components` runs the 5 button stories in Chromium and exits 0
+- [x] A deliberately broken assertion makes `nx test` fail (checked once, then reverted)
+- [x] Each new dev dependency is from the spec's list
 - Files: `packages/web-components/{.storybook/main.ts,.storybook/preview.ts,vitest.config.mts,src/lib/shared/define.ts,src/lib/button/*}`
 - Scope: M
 

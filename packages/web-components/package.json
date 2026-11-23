@@ -19,7 +19,14 @@
     "!**/*.tsbuildinfo"
   ],
   "nx": {
-    "name": "web-components"
+    "name": "web-components",
+    "targets": {
+      "storybook": {
+        "options": {
+          "port": 4401
+        }
+      }
+    }
   },
   "dependencies": {
     "tslib": "^2.3.0"
