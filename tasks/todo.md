@@ -47,7 +47,7 @@ Source: tasks/plan.md, spec/SPEC-react-charts.md. All commands run from the repo
 ## Checkpoint B
 
 - [x] Every SPEC-react-charts criterion is ticked with its proof
-- [ ] Commit, then review with you before writing SPEC-storybook-react.md
+- [x] Commit, then review with you before writing SPEC-storybook-react.md
 
 ### Evidence (2026-11-23)
 
