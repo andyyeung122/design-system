@@ -1,4 +1,4 @@
-# Spec: storybook-react — V1 (Status: DRAFT)
+# Spec: storybook-react — V1 (Status: APPROVED)
 
 Module: `storybook-react` (see spec/capability-map.md)
 
