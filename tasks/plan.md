@@ -66,7 +66,7 @@ T4–T7 are independent of each other, and so are T8–T11.
 
 ### Phase 4: Finish
 
-- [ ] T12: Root index, manifest completeness, full success-criteria pass
+- [x] T12: Root index, manifest completeness, full success-criteria pass
 
 ### Checkpoint D: SPEC-web-components SC1–SC10, then review with you
 

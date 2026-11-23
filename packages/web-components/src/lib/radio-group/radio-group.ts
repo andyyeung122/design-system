@@ -1,5 +1,6 @@
 import { define } from '../shared/define.js';
 import { DsFormControl } from '../shared/form-control.js';
+import { attach } from '../shared/shadow.js';
 
 const groupTemplate = document.createElement('template');
 // The hidden native input carries value + `required` so validity comes from the browser.
@@ -27,9 +28,7 @@ export class DsRadio extends HTMLElement {
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' }).append(
-      radioTemplate.content.cloneNode(true),
-    );
+    attach(this, radioTemplate);
   }
 
   connectedCallback(): void {

@@ -1,3 +1,5 @@
+import { attach } from './shadow.js';
+
 type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 const VALIDITY_FLAGS = [
@@ -28,8 +30,7 @@ export abstract class DsFormControl extends HTMLElement {
 
   constructor(template: HTMLTemplateElement) {
     super();
-    const root = this.attachShadow({ mode: 'open', delegatesFocus: true });
-    root.append(template.content.cloneNode(true));
+    const root = attach(this, template, { delegatesFocus: true });
     this.control = root.getElementById('control') as NativeControl;
     this.#label = root.querySelector('[part="label"]');
     // Native `input` is composed and already escapes the shadow root; `change` isn't.

@@ -1,3 +1,4 @@
+import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
 const template = document.createElement('template');
@@ -28,8 +29,7 @@ export class DsTooltip extends HTMLElement {
 
   constructor() {
     super();
-    const root = this.attachShadow({ mode: 'open' });
-    root.append(template.content.cloneNode(true));
+    const root = attach(this, template);
     this.#bubble = root.querySelector('[part="tooltip"]') as HTMLElement;
     this.addEventListener('mouseenter', () => this.show());
     this.addEventListener('mouseleave', () => this.hide());

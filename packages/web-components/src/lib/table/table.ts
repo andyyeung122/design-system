@@ -1,3 +1,4 @@
+import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
 export interface DsTableColumn {
@@ -35,8 +36,7 @@ export class DsTable extends HTMLElement {
 
   constructor() {
     super();
-    const root = this.attachShadow({ mode: 'open' });
-    root.append(template.content.cloneNode(true));
+    const root = attach(this, template);
     this.#caption = root.querySelector('caption') as HTMLTableCaptionElement;
     this.#headRow = root.querySelector('thead tr') as HTMLTableRowElement;
     this.#body = root.querySelector('tbody') as HTMLTableSectionElement;

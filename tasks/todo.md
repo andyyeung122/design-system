@@ -123,12 +123,12 @@ Tabs builds `role=tablist` buttons from each panel's `label`; panels get `role=t
 
 `src/index.ts` imports all 14. Add a manifest test asserting all 14 tags are present, each with its attributes, properties and events.
 
-- [ ] SC1: all 14 tags render in Storybook on 4401
-- [ ] SC6–SC10 pass
+- [x] SC1: all 14 tags render in Storybook on 4401
+- [x] SC6–SC10 pass
 - Files: `src/index.ts`, `src/manifest.spec.ts`
 - Scope: S
 
 ## Checkpoint D
 
-- [ ] Every SPEC-web-components success criterion is ticked with the command that proves it
+- [x] Every SPEC-web-components success criterion is ticked with the command that proves it
 - [ ] Commit, then review with you before writing SPEC-charts.md

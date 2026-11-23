@@ -1,3 +1,4 @@
+import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
 /**
@@ -43,8 +44,7 @@ export class DsTabs extends HTMLElement {
 
   constructor() {
     super();
-    const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-    root.append(template.content.cloneNode(true));
+    const root = attach(this, template, { slotAssignment: 'manual' });
     this.#tablist = root.querySelector('[role="tablist"]') as HTMLElement;
     this.#panel = root.querySelector('[role="tabpanel"]') as HTMLElement;
     this.#slot = root.querySelector('slot') as HTMLSlotElement;
