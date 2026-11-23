@@ -17,17 +17,17 @@ Configure Storybook for `web-components` (`@nx/storybook`, framework `@storybook
 
 Add the `cem` target (analyzer config), make `build` depend on it, git-ignore `custom-elements.json`, load it in `preview.ts`. In package.json: wildcard `./*` export, `customElements` field, `sideEffects: true`, remove `tslib`. Set `importHelpers: false`. Add `zero-deps.spec.ts`.
 
-- [ ] `npx nx build web-components` writes `dist/` and `custom-elements.json`. The manifest lists `ds-button` with its `disabled`/`type` attributes and its slot and part.
-- [ ] Storybook docs for `ds-button` show controls generated from the manifest
-- [ ] `zero-deps.spec.ts` passes; adding a fake `dependencies` entry makes it fail (checked once, then reverted)
-- [ ] `node -e "import('@design-system/web-components/button')"` resolves the path; it may throw on `document`, which is expected
+- [x] `npx nx build web-components` writes `dist/` and `custom-elements.json`. The manifest lists `ds-button` with its `disabled`/`type` attributes and its slot and part.
+- [x] Storybook docs for `ds-button` show controls generated from the manifest
+- [x] `zero-deps.spec.ts` passes; adding a fake `dependencies` entry makes it fail (checked once, then reverted)
+- [x] `node -e "import('@design-system/web-components/button')"` resolves the path; it may throw on `document`, which is expected
 - Files: `packages/web-components/{package.json,project config,custom-elements-manifest.config.mjs,tsconfig.lib.json,src/zero-deps.spec.ts}`, `.gitignore`
 - Scope: M
 
 ## Checkpoint A
 
-- [ ] `npx nx run-many -t build test lint` exits 0
-- [ ] Commit
+- [x] `npx nx run-many -t build test lint` exits 0
+- [x] Commit
 
 ## T3: `DsFormControl` base + `ds-input`
 

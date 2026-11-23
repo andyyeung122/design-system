@@ -11,7 +11,8 @@ template.innerHTML = `<button part="button"><slot></slot></button>`;
  */
 export class DsButton extends HTMLElement {
   static formAssociated = true;
-  static observedAttributes = ['disabled'];
+  // Every reflected property is listed so the manifest records its attribute.
+  static observedAttributes = ['disabled', 'type'];
 
   #internals = this.attachInternals();
   #button: HTMLButtonElement;

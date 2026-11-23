@@ -4,3 +4,6 @@
 /.nx/cache
 /.nx/workspace-data
 .nx/self-healing
+**/dist
+**/storybook-static
+**/custom-elements.json

@@ -5,6 +5,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "preserve",
+    "resolveJsonModule": true,
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": ["node", "@vitest/browser/matchers"]
   },
@@ -16,7 +17,8 @@
     "src/**/*.stories.tsx",
     "src/**/*.stories.mdx",
     ".storybook/*.js",
-    ".storybook/*.ts"
+    ".storybook/*.ts",
+    "custom-elements.json"
   ],
   "references": [
     {
