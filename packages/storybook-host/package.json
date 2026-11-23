@@ -56,6 +56,29 @@
             "target": "cem"
           }
         ]
+      },
+      "storybook-with-react": {
+        "command": "storybook dev --port 4400",
+        "options": {
+          "cwd": "{projectRoot}"
+        },
+        "continuous": true,
+        "dependsOn": [
+          {
+            "projects": [
+              "web-components",
+              "charts"
+            ],
+            "target": "cem"
+          },
+          {
+            "projects": [
+              "storybook-react"
+            ],
+            "target": "storybook",
+            "waitFor": "ready"
+          }
+        ]
       }
     }
   }

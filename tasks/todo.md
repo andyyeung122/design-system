@@ -34,10 +34,10 @@ Source: tasks/plan.md, spec/SPEC-storybook-react.md. All commands run from the r
 - Give the host `main.ts` its `refs` function (DEVELOPMENT only).
 - Root scripts: `storybook` runs both; `storybook:react` and `storybook:host` run one each.
 
-- [ ] SC1: each script serves its port(s)
-- [ ] SC3, your order: `storybook:react` starts first, then `storybook:host` separately. Playwright finds the host sidebar's React section with storybook-react's entries, and an opened React story renders
-- [ ] SC3, also: the same with `npm run storybook`; the host-first order is tried and its behaviour reported
-- [ ] SC3: the static host build (`nx build-storybook storybook-host`) contains no `localhost:4403`
+- [x] SC1: each script serves its port(s)
+- [x] SC3, your order: `storybook:react` starts first, then `storybook:host` separately. Playwright finds the host sidebar's React section with storybook-react's entries, and an opened React story renders
+- [x] SC3, also: the same with `npm run storybook`. Host-first was tried: the React section stays empty until the host restarts (a reload is not enough)
+- [x] SC3: the static host build (`nx build-storybook storybook-host`) contains no `localhost:4403`
 - Files: `packages/storybook-host/.storybook/main.ts`, root `package.json`
 - Scope: S
 

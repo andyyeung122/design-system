@@ -62,7 +62,7 @@ packages/storybook-react/
   package.json                private; dependencies @design-system/react, @design-system/react-charts
 packages/storybook-host/.storybook/main.ts
                               + refs (DEVELOPMENT only): { react: { title: 'React', url: 'http://localhost:4403' } }
-package.json (root)           "storybook": nx run-many -t storybook -p storybook-host storybook-react --parallel=2
+package.json (root)           "storybook": nx run storybook-host:storybook-with-react   (host waits for storybook-react to be ready)
                               "storybook:react": nx storybook storybook-react
                               "storybook:host": nx storybook storybook-host
 ```

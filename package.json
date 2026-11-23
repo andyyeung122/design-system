@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "storybook": "nx storybook storybook-host",
+    "storybook": "nx run storybook-host:storybook-with-react",
+    "storybook:react": "nx storybook storybook-react",
+    "storybook:host": "nx storybook storybook-host",
     "generate:react": "nx run react:generate",
     "generate:react-charts": "nx run react-charts:generate",
     "build": "nx run-many -t build",
