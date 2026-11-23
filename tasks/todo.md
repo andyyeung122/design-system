@@ -67,8 +67,8 @@ Source: tasks/plan.md, spec/SPEC-charts.md. All commands run from the repo root.
 
 ## T6: `ds-pie-chart` (+ donut)
 
-- [ ] SC2c: one arc per row; `elementFromPoint` at the centre hits an arc for a pie and misses for `inner-radius="0.5"`
-- [ ] The legend always shows labels, and tooltip, click, table, empty state, resize and safe text all work
+- [x] SC2c: one arc per row; `elementFromPoint` at the centre hits an arc for a pie and misses for `inner-radius="0.5"`
+- [x] The legend always shows labels, and tooltip, click, table, empty state, resize and safe text all work
 - Stories: `Default`, `Donut`, `UpdatesWithData`, `Empty`, `Tooltip`, `ClickEvent`, `Resize`, `TextIsSafe`
 - Files: `src/lib/pie-chart/*`
 - Scope: M
