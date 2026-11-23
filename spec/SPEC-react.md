@@ -1,4 +1,4 @@
-# Spec: react — V1 (Status: DRAFT)
+# Spec: react — V1 (Status: APPROVED)
 
 Module: `react` (see spec/capability-map.md)
 
@@ -155,7 +155,9 @@ The generated files are formatted with Prettier, so output is deterministic and 
 
 ## Open Questions
 
-1. **Generator input:** read the Custom Elements Manifest (recommended, as in Assumption 1), or read the web-components `.ts` source directly with the TypeScript compiler API? Your request said "a ts compiler script that will read all of the web components". The manifest is produced from exactly that source, so the result is the same with less code.
-2. **Event names:** keep them true to the element (recommended)? That gives `onInput` on every keystroke and `onChange` when an edit is committed, the same as `ngx` will. The alternative is the React convention, where `onChange` fires on every keystroke, as it does on a native React `<input>`. Many React developers expect that, but it renames the element's real `change` event.
-3. **Sharing with react-charts:** let `react-charts` depend on `@design-system/react` for the generator and runtime helper (recommended)? That adds a `react-charts → react` arrow to the capability map. The alternative is a copy in react-charts: the runtime is about 60 lines and the generator about 150, and the two copies would drift.
-4. **Naming:** OK to drop the prefix (`Input`, `Dialog`)? The alternative is `DsInput`, which would clash with the element class names in imports.
+None. Approved with the recommended answers (2026-11-23):
+
+1. The generator reads the Custom Elements Manifest.
+2. Event names stay true to the element: `onInput` fires on every edit, `onChange` on commit.
+3. `react-charts` depends on `@design-system/react` for the generator and runtime (capability map updated).
+4. Component names drop the `ds-` prefix (`Input`, `Dialog`).
