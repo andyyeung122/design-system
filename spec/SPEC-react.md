@@ -1,4 +1,4 @@
-# Spec: react — V1 (Status: APPROVED)
+# Spec: react — V1 (Status: IMPLEMENTED)
 
 Module: `react` (see spec/capability-map.md)
 

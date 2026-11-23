@@ -50,15 +50,32 @@ Source: tasks/plan.md, spec/SPEC-react.md. All commands run from the repo root.
 
 ## T4: Types, dependencies, npm script, full criteria pass
 
-- [ ] SC9: `src/types.spec.tsx` has `@ts-expect-error` for an unknown prop, a wrong prop type and a wrong handler type; removing one makes `typecheck` fail (checked once, then reverted)
-- [ ] SC10: `src/deps.spec.ts` checks the peer and dependency sets, and that `dist/` imports only `react`, `react/jsx-runtime` and `@design-system/web-components/*`
-- [ ] The root script `generate:react` runs `nx run react:generate`
-- [ ] SC11: a fresh clone runs `npm ci && npx nx test react` with no manual step
-- [ ] SC12: `npx nx run-many -t build test lint typecheck` is green for the workspace
+- [x] SC9: `src/types.spec.tsx` has `@ts-expect-error` for an unknown prop, a wrong prop type and a wrong handler type; removing one makes `typecheck` fail (checked once, then reverted)
+- [x] SC10: `src/deps.spec.ts` checks the peer and dependency sets, and that `dist/` imports only `react`, `react/jsx-runtime` and `@design-system/web-components/*`
+- [x] The root script `generate:react` runs `nx run react:generate`
+- [x] SC11: a fresh clone runs `npm ci && npx nx test react` with no manual step
+- [x] SC12: `npx nx run-many -t build test lint typecheck` is green for the workspace
 - Files: `src/types.spec.tsx`, `src/deps.spec.ts`, root `package.json`
 - Scope: S
 
 ## Checkpoint B
 
-- [ ] Every SPEC-react criterion is ticked with its proof
+- [x] Every SPEC-react criterion is ticked with its proof
 - [ ] Commit, then review with you before writing SPEC-react-charts.md
+
+### Evidence (2026-11-23)
+
+| SC  | Proof                                                                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `nx run react:generate` → 14 wrappers + `index.ts`; `generate.spec.ts`: byte-identical second run, LF only, stale file deleted                            |
+| 2   | `generate.spec.ts`: missing manifest / no custom elements → clear error; CLI exits 1                                                                      |
+| 3   | `nx build react --skip-nx-cache`: `web-components:cem` → `web-components:build` → `react:generate` → `react:build`; `dist/generated` has `.js` + `.d.ts`  |
+| 4   | `wrappers.spec.tsx`: Table cells, Checkbox both ways, `<Select value="b">` on first render (needed the ds-select fix; fails on the old code)              |
+| 5   | `create-component.spec.tsx`: one call per native event, latest handler, removed on unmount, ds-open/ds-close; `wrappers.spec.tsx`: `onDsTabChange` detail |
+| 6   | Controlled input: typing → state, outside state → element, same-value re-render writes 0 times (fails without the guard)                                  |
+| 7   | id / className→class / aria / data pass through; Button children; Select+Option; React `onClick`                                                          |
+| 8   | `ref` is the `DsInput`; `FormData` and `form.reset()` inside `<form>`                                                                                     |
+| 9   | `types.spec.tsx`: unknown prop, wrong prop type, wrong handler type; removing a directive fails `typecheck`                                               |
+| 10  | `deps.spec.ts`: peer `{ react: '>=18' }`, one dependency, `dist` imports only react + web components                                                      |
+| 11  | Fresh clone + `npm ci` + `nx test react --skip-nx-cache`: 22/22 (first attempt caught `test` not depending on `build`)                                    |
+| 12  | `npx nx run-many -t build test lint typecheck`: 6 projects green                                                                                          |

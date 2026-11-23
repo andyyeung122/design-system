@@ -40,7 +40,7 @@ T1 package setup + createComponent runtime (tested via hand-written calls)
 ### Phase 2: Generated wrappers end to end
 
 - [x] T3: Behaviour across the generated components
-- [ ] T4: Types, dependencies, npm script, full criteria pass
+- [x] T4: Types, dependencies, npm script, full criteria pass
 
 ### Checkpoint B: SPEC-react SC1–SC12, then review with you
 
