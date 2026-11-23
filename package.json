@@ -24,11 +24,21 @@
     "@storybook/addon-vitest": "^10.6.8",
     "@storybook/web-components-vite": "^10.5.0",
     "@swc/helpers": "~0.5.18",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-axis": "^3.0.6",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-selection": "^3.0.12",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "24.13.3",
     "@vitest/browser": "^5.1.1",
     "@vitest/browser-playwright": "^5.1.1",
     "@vitest/coverage-v8": "^5.1.0",
     "@vitest/ui": "^5.1.0",
+    "d3-array": "^3.2.5",
+    "d3-axis": "^3.0.1",
+    "d3-scale": "^4.0.3",
+    "d3-selection": "^3.0.1",
+    "d3-shape": "^3.2.1",
     "eslint": "~10.6.0",
     "jiti": "2.4.2",
     "jsonc-eslint-parser": "^2.1.0",
@@ -61,5 +71,6 @@
       }
     }
   },
-  "packageManager": "npm@11.20.0"
+  "packageManager": "npm@11.20.0",
+  "dependencies": {}
 }

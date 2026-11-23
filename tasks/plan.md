@@ -50,7 +50,7 @@ T5 and T6 are independent of each other.
 
 ### Phase 1: Bar chart + shared base
 
-- [ ] T1: Tooling, peer deps, `DsChart` core, `ds-bar-chart` single series + empty state
+- [x] T1: Tooling, peer deps, `DsChart` core, `ds-bar-chart` single series + empty state
 - [ ] T2: Hidden table, legend, colors, grouped bars, safe text
 
 ### Checkpoint A

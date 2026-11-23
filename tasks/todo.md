@@ -11,11 +11,11 @@ Source: tasks/plan.md, spec/SPEC-charts.md. All commands run from the repo root.
 - Write `DsChart` (data/label/height, batched render, empty state, `role="img"`, the set-before-define fix) and a single-series `ds-bar-chart`.
 - Stories: `Default`, `Empty`.
 
-- [ ] `npx nx test charts` exits 0 with the bar stories plus `deps.spec.ts`
-- [ ] N rows render N bars, and the axes show the x categories
-- [ ] `data = []` shows "No data" and no SVG
-- [ ] `deps.spec.ts` fails if `dependencies` gets an entry, or if `dist/` imports a non-d3 module (each checked once, then reverted)
-- [ ] `npx nx storybook charts` serves on 4402
+- [x] `npx nx test charts` exits 0 with the bar stories plus `deps.spec.ts`
+- [x] N rows render N bars, and the axes show the x categories
+- [x] `data = []` shows "No data" and no SVG
+- [x] `deps.spec.ts` fails if `dependencies` gets an entry, or if `dist/` imports a non-d3 module (each checked once, then reverted)
+- [x] `npx nx storybook charts` serves on 4402
 - Files: `packages/charts/{package.json,tsconfig.lib.json,.storybook/*,vitest.config.mts,custom-elements-manifest.config.mjs,src/deps.spec.ts,src/lib/shared/*,src/lib/bar-chart/*}`, root `package.json`
 - Scope: L (mostly copied config; the new logic is the base and one chart)
 

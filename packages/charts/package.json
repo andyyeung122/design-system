@@ -5,23 +5,89 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "customElements": "custom-elements.json",
+  "sideEffects": true,
   "exports": {
     "./package.json": "./package.json",
+    "./custom-elements.json": "./custom-elements.json",
     ".": {
       "@design-system/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./*": {
+      "@design-system/source": "./src/lib/*/*.ts",
+      "types": "./dist/lib/*/*.d.ts",
+      "import": "./dist/lib/*/*.js",
+      "default": "./dist/lib/*/*.js"
     }
   },
   "files": [
     "dist",
+    "custom-elements.json",
     "!**/*.tsbuildinfo"
   ],
-  "nx": {
-    "name": "charts"
+  "peerDependencies": {
+    "d3-array": "^3.0.0",
+    "d3-axis": "^3.0.0",
+    "d3-scale": "^4.0.0",
+    "d3-selection": "^3.0.0",
+    "d3-shape": "^3.0.0"
   },
-  "dependencies": {
-    "tslib": "^2.3.0"
+  "nx": {
+    "name": "charts",
+    "targets": {
+      "cem": {
+        "command": "cem analyze",
+        "options": {
+          "cwd": "{projectRoot}"
+        },
+        "inputs": [
+          "{projectRoot}/src/lib/**/*.ts",
+          "{projectRoot}/custom-elements-manifest.config.mjs"
+        ],
+        "outputs": [
+          "{projectRoot}/custom-elements.json"
+        ],
+        "cache": true
+      },
+      "build": {
+        "dependsOn": [
+          "cem",
+          "^build"
+        ]
+      },
+      "typecheck": {
+        "dependsOn": [
+          "cem",
+          "^typecheck"
+        ]
+      },
+      "test": {
+        "dependsOn": [
+          "build",
+          "^build"
+        ]
+      },
+      "storybook": {
+        "dependsOn": [
+          "cem"
+        ],
+        "options": {
+          "port": 4402
+        }
+      },
+      "build-storybook": {
+        "dependsOn": [
+          "cem"
+        ]
+      },
+      "test-storybook": {
+        "dependsOn": [
+          "cem"
+        ]
+      }
+    }
   }
 }
