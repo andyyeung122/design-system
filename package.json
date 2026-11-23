@@ -2,7 +2,12 @@
   "name": "@design-system/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "storybook:wc": "nx storybook web-components",
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "lint": "nx run-many -t lint"
+  },
   "private": true,
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.11.0",
