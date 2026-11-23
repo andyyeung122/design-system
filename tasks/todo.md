@@ -61,7 +61,7 @@ Source: tasks/plan.md, spec/SPEC-react.md. All commands run from the repo root.
 ## Checkpoint B
 
 - [x] Every SPEC-react criterion is ticked with its proof
-- [ ] Commit, then review with you before writing SPEC-react-charts.md
+- [x] Commit, then review with you before writing SPEC-react-charts.md
 
 ### Evidence (2026-11-23)
 
