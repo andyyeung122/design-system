@@ -22,7 +22,14 @@ A React Storybook (port 4403) that shows the `@design-system/react` and `@design
      - `BarChart/UpdatesWithState`
      - `BarChart/ClickToSelect`
 5. **The composition is development-only.** In dev, the host's `refs` point at `http://localhost:4403`. A static `build-storybook` of the host has no React ref, because there's still no deploy URL. That's the same deferral as in the host spec.
-6. **New dev dependency:** `@storybook/react-vite@10.6.8`, the same version as the rest of Storybook. This spec's approval covers it.
+6. **Separate scripts (from review).** Each Storybook can run on its own:
+   - `npm run storybook:react` starts the React Storybook (4403).
+   - `npm run storybook:host` starts the host (4400).
+   - `npm run storybook` starts both.
+
+   Starting `storybook:react` first and then `storybook:host` in another terminal shows the React section in the host.
+
+7. **New dev dependency:** `@storybook/react-vite@10.6.8`, the same version as the rest of Storybook. This spec's approval covers it.
 
 ## Tech Stack
 
@@ -34,7 +41,8 @@ A React Storybook (port 4403) that shows the `@design-system/react` and `@design
 
 ```
 Dev (both):  npm run storybook              # host 4400 + storybook-react 4403, in parallel
-Dev (React): npx nx storybook storybook-react   # 4403 only
+Dev (React): npm run storybook:react        # = nx storybook storybook-react, 4403 only
+Dev (host):  npm run storybook:host         # = nx storybook storybook-host, 4400 only
 Test:        npx nx test storybook-react    # every React story's play + axe, headless Chromium
 Build:       npx nx build-storybook storybook-react
 ```
@@ -53,6 +61,8 @@ packages/storybook-react/
 packages/storybook-host/.storybook/main.ts
                               + refs (DEVELOPMENT only): { react: { title: 'React', url: 'http://localhost:4403' } }
 package.json (root)           "storybook": nx run-many -t storybook -p storybook-host storybook-react --parallel=2
+                              "storybook:react": nx storybook storybook-react
+                              "storybook:host": nx storybook storybook-host
 ```
 
 ## Code Style
@@ -109,9 +119,13 @@ export const Controlled: StoryObj<typeof meta> = {
 
 ## Success Criteria
 
-1. `npm run storybook` serves the host on 4400 and storybook-react on 4403. `npx nx storybook storybook-react` serves 4403 alone.
+1. `npm run storybook` serves the host on 4400 and storybook-react on 4403. `npm run storybook:react` serves 4403 alone, and `npm run storybook:host` serves 4400 alone.
 2. The storybook-react `index.json` has a story for each of the 17 wrappers: 14 `Components/*` and 3 `Charts/*`, plus the 7 React-specific stories. That's 24 stories, plus their docs pages.
-3. In the host UI at 4400, the sidebar shows a **React** section with storybook-react's entries, checked with Playwright. A static host build doesn't reference 4403.
+3. **Composition in your order:**
+   - Start `npm run storybook:react`, then `npm run storybook:host` as a separate process.
+   - The host UI at 4400 shows a **React** section in its sidebar with storybook-react's entries, and opening a React story renders it. Both are checked with Playwright.
+   - The same holds with `npm run storybook`.
+   - A static host build doesn't reference 4403.
 4. `npx nx test storybook-react` passes every story, with zero axe violations. A deliberately broken assertion fails it, which is checked once and reverted.
 5. **The React-specific stories prove state round-trips:**
    - typing into `Input` updates the `<output>`
