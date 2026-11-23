@@ -21,41 +21,41 @@ Source: tasks/plan.md, spec/SPEC-charts.md. All commands run from the repo root.
 
 ## T2: Hidden table, legend, colors, grouped bars, safe text
 
-- [ ] SC2a: N rows × K `y-keys` render N×K bars, each series coloured with `--ds-chart-color-<k>`
-- [ ] The legend appears for 2+ series and lists the y-keys
-- [ ] The hidden table has a header row plus one row per datum, and its values match `data`
-- [ ] SC9: an HTML-looking label renders as text in the axis, legend and table, and no element is created from it
-- [ ] axe passes with the SVG and the table both present
+- [x] SC2a: N rows × K `y-keys` render N×K bars, each series coloured with `--ds-chart-color-<k>`
+- [x] The legend appears for 2+ series and lists the y-keys
+- [x] The hidden table has a header row plus one row per datum, and its values match `data`
+- [x] SC9: an HTML-looking label renders as text in the axis, legend and table, and no element is created from it
+- [x] axe passes with the SVG and the table both present
 - Stories: `MultiSeries`, `TextIsSafe`
 - Files: `src/lib/shared/chart.ts`, `src/lib/bar-chart/*`
 - Scope: M
 
 ## Checkpoint A
 
-- [ ] `npx nx run-many -t build test lint typecheck -p charts` exits 0
-- [ ] Commit
+- [x] `npx nx run-many -t build test lint typecheck -p charts` exits 0
+- [x] Commit
 
 ## T3: Tooltip and `ds-chart-click`
 
-- [ ] SC6: hovering a bar shows "<series>: <value>" as text, and leaving hides it
-- [ ] SC7: clicking a bar fires one `ds-chart-click` (bubbles, composed) with `{ datum, index, key }`
+- [x] SC6: hovering a bar shows "<series>: <value>" as text, and leaving hides it
+- [x] SC7: clicking a bar fires one `ds-chart-click` (bubbles, composed) with `{ datum, index, key }`
 - Stories: `Tooltip`, `ClickEvent`
 - Files: `src/lib/shared/chart.ts`, `src/lib/bar-chart/bar-chart.stories.ts`
 - Scope: S
 
 ## T4: Resize and render batching
 
-- [ ] SC4: changing the wrapper's width re-renders, and the SVG width matches it
-- [ ] SC3: new `data` or a changed `y-keys` re-renders; setting data and 3 attributes in one task renders once (a counted render hook in the test, through a subclass)
+- [x] SC4: changing the wrapper's width re-renders, and the SVG width matches it
+- [x] SC3: new `data` or a changed `y-keys` re-renders; setting data and 3 attributes in one task renders once (a counted render hook in the test, through a subclass)
 - Stories: `Resize`, `UpdatesWithData`
 - Files: `src/lib/shared/chart.ts`, `src/lib/bar-chart/bar-chart.stories.ts`
 - Scope: S
 
 ## Checkpoint B: bar chart complete
 
-- [ ] The bar chart covers every chart criterion (SC2a, SC3–SC9)
-- [ ] `npx nx run-many -t build test lint typecheck -p charts` exits 0
-- [ ] Commit
+- [x] The bar chart covers every chart criterion (SC2a, SC3–SC9)
+- [x] `npx nx run-many -t build test lint typecheck -p charts` exits 0
+- [x] Commit
 
 ## T5: `ds-line-chart`
 

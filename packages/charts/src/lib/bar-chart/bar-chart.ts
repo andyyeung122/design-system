@@ -46,6 +46,10 @@ export class DsBarChart extends DsChart {
     return this.yKeys;
   }
 
+  protected tableKeys(): string[] {
+    return [this.xKey, ...this.yKeys];
+  }
+
   protected draw({ g, width, height, data, keys, color }: ChartFrame): void {
     const category = (d: Datum) => String(d[this.xKey]);
     const bars: Bar[] = data.flatMap((datum, index) =>
@@ -79,9 +83,10 @@ export class DsBarChart extends DsChart {
       .call(axisBottom(x));
     g.append('g').attr('part', 'y-axis').call(axisLeft(y).ticks(5));
 
-    g.append('g')
+    const rects = g
+      .append('g')
       .attr('part', 'bars')
-      .selectAll('rect')
+      .selectAll<SVGRectElement, Bar>('rect')
       .data(bars)
       .join('rect')
       .attr('x', (b) => (x(category(b.datum)) ?? 0) + (group(b.key) ?? 0))
@@ -89,6 +94,12 @@ export class DsBarChart extends DsChart {
       .attr('width', group.bandwidth())
       .attr('height', (b) => Math.abs(y(b.value) - y(0)))
       .attr('fill', (b) => color(b.series));
+    this.interactive(rects, (b) => ({
+      datum: b.datum,
+      index: b.index,
+      key: b.key,
+      text: `${category(b.datum)} · ${b.key}: ${b.value}`,
+    }));
   }
 }
 

@@ -51,12 +51,12 @@ T5 and T6 are independent of each other.
 ### Phase 1: Bar chart + shared base
 
 - [x] T1: Tooling, peer deps, `DsChart` core, `ds-bar-chart` single series + empty state
-- [ ] T2: Hidden table, legend, colors, grouped bars, safe text
+- [x] T2: Hidden table, legend, colors, grouped bars, safe text
 
 ### Checkpoint A
 
-- [ ] T3: Tooltip and `ds-chart-click`
-- [ ] T4: Resize and render batching
+- [x] T3: Tooltip and `ds-chart-click`
+- [x] T4: Resize and render batching
 
 ### Checkpoint B: the bar chart meets every chart criterion
 
