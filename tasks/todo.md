@@ -52,7 +52,7 @@ Source: tasks/plan.md, spec/SPEC-storybook-react.md. All commands run from the r
 ## Checkpoint B
 
 - [x] Every SPEC-storybook-react criterion is ticked with its proof
-- [ ] Commit, then review with you before the ngx spec
+- [x] Commit, then review with you before the ngx spec
 
 ### Evidence (2026-11-23)
 
