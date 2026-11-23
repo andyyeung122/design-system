@@ -45,7 +45,7 @@ Source: tasks/plan.md, spec/SPEC-storybook-host.md. All commands run from the re
 ## Checkpoint B
 
 - [x] Every SPEC-storybook-host criterion is ticked with its proof
-- [ ] Commit, then review with you before writing SPEC-react.md
+- [x] Commit, then review with you before writing SPEC-react.md
 
 ### Evidence (2026-11-23)
 
