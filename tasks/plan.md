@@ -67,7 +67,7 @@ T5 and T6 are independent of each other.
 
 ### Phase 3: Finish
 
-- [ ] T7: Manifest test, root index, `storybook:charts` script, full criteria pass
+- [x] T7: Manifest test, root index, `storybook:charts` script, full criteria pass
 
 ### Checkpoint C: SPEC-charts SC1–SC12, then review with you
 

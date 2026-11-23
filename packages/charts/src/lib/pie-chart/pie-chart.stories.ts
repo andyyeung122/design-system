@@ -44,12 +44,16 @@ const host = (el: HTMLElement) =>
   el.querySelector('ds-pie-chart') as DsPieChart;
 const slices = (c: DsPieChart) => all(c, '[part="slices"] path');
 
-/** What is drawn at the chart's centre, as the browser hit-tests it. */
-function atCentre(c: DsPieChart) {
+/**
+ * What the browser hit-tests at `f` × radius straight above the centre (0 = the centre).
+ * The radius comes from the plot area: the SVG minus the 16px margins on each side.
+ */
+function atCentre(c: DsPieChart, f = 0) {
   const box = svg(c).getBoundingClientRect();
+  const r = Math.min(box.width - 32, box.height - 32) / 2;
   return c.shadowRoot?.elementFromPoint(
     box.left + box.width / 2,
-    box.top + box.height / 2,
+    box.top + box.height / 2 - f * r,
   );
 }
 
@@ -74,6 +78,8 @@ export const Donut: Story = {
     const c = host(canvasElement);
     await waitFor(() => expect(slices(c)).toHaveLength(3));
     await expect(atCentre(c)?.tagName).not.toBe('path');
+    await expect(atCentre(c, 0.4)?.tagName).not.toBe('path'); // inside the half-radius hole
+    await expect(atCentre(c, 0.6)?.tagName).toBe('path'); // on the ring
   },
 };
 

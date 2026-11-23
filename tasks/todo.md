@@ -75,15 +75,31 @@ Source: tasks/plan.md, spec/SPEC-charts.md. All commands run from the repo root.
 
 ## T7: Manifest test, root index, `storybook:charts` script, full criteria pass
 
-- [ ] `manifest.spec.ts`: exactly 3 tags, each with its attributes and the `ds-chart-click` event
-- [ ] `src/index.ts` registers all 3 charts; `@design-system/charts/bar-chart` resolves
-- [ ] The root script `storybook:charts` starts on 4402
-- [ ] SC11: `nx build charts` doesn't build `web-components`
-- [ ] SC12: `npx nx run-many -t build test lint typecheck` exits 0 for the workspace
+- [x] `manifest.spec.ts`: exactly 3 tags, each with its attributes and the `ds-chart-click` event
+- [x] `src/index.ts` registers all 3 charts; `@design-system/charts/bar-chart` resolves
+- [x] The root script `storybook:charts` starts on 4402
+- [x] SC11: `nx build charts` doesn't build `web-components`
+- [x] SC12: `npx nx run-many -t build test lint typecheck` exits 0 for the workspace
 - Files: `src/manifest.spec.ts`, `src/index.ts`, root `package.json`
 - Scope: S
 
 ## Checkpoint C
 
-- [ ] Every SPEC-charts success criterion is ticked with the command that proves it
+- [x] Every SPEC-charts success criterion is ticked with the command that proves it
 - [ ] Commit, then review with you before writing SPEC-react.md
+
+### Evidence (2026-11-23)
+
+| SC   | Proof                                                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `npm run storybook:charts` → 4402 `index.json`: 3 chart titles, 24 stories                                                                                       |
+| 2a–c | `MultiSeries` (bar 8 rects), line `Default`/`MultiSeries` (paths, ticks, time spacing), pie `Default`/`Donut` (hit-test at 0, 0.4r, 0.6r; fails when set to 0.3) |
+| 3    | bar `UpdatesWithData` (counted `draw()`: data + 3 attrs → 1 render); line/pie `UpdatesWithData`                                                                  |
+| 4    | `Resize` × 3                                                                                                                                                     |
+| 5    | `Empty` × 3                                                                                                                                                      |
+| 6, 7 | `Tooltip`, `ClickEvent` × 3                                                                                                                                      |
+| 8    | `Default` (role/aria-label), `MultiSeries`/pie `Default` (table), a11y `test: 'error'` on all 24 stories                                                         |
+| 9    | `TextIsSafe` × 3                                                                                                                                                 |
+| 10   | `deps.spec.ts`; both failure modes checked once and reverted (T1)                                                                                                |
+| 11   | `nx build charts` runs only `charts:cem`, `charts:build`; `manifest.spec.ts` pins 3 tags                                                                         |
+| 12   | `npx nx run-many -t build test lint typecheck`: 6 projects green (charts 31, web-components 64)                                                                  |
