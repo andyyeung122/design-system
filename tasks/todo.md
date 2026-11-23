@@ -131,4 +131,4 @@ Tabs builds `role=tablist` buttons from each panel's `label`; panels get `role=t
 ## Checkpoint D
 
 - [x] Every SPEC-web-components success criterion is ticked with the command that proves it
-- [ ] Commit, then review with you before writing SPEC-charts.md
+- [x] Commit, then review with you before writing SPEC-charts.md
