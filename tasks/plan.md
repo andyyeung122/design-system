@@ -61,8 +61,8 @@ T4–T7 are independent of each other, and so are T8–T11.
 
 - [x] T8: `ds-dialog`
 - [x] T9: `ds-tabs` + `ds-tab-panel`
-- [ ] T10: `ds-tooltip`
-- [ ] T11: `ds-table`
+- [x] T10: `ds-tooltip`
+- [x] T11: `ds-table`
 
 ### Phase 4: Finish
 

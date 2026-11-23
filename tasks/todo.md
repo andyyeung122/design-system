@@ -106,7 +106,7 @@ Tabs builds `role=tablist` buttons from each panel's `label`; panels get `role=t
 
 `<ds-tooltip text="…"><anchor-element></ds-tooltip>`. Shows on hover and focus-in, hides on leave, blur and Esc. `role=tooltip`, linked by `aria-describedby`.
 
-- [ ] SC5 tooltip: shows on focus, hides on Esc
+- [x] SC5 tooltip: shows on focus, hides on Esc
 - Files: `src/lib/tooltip/*`
 - Scope: S
 
@@ -114,8 +114,8 @@ Tabs builds `role=tablist` buttons from each panel's `label`; panels get `role=t
 
 `columns: { key, header }[]` and `rows: Record<string, unknown>[]`, property-only, rendered as a native `<table>` with `<th scope="col">`. Values render as text only (never innerHTML).
 
-- [ ] Changing `rows` re-renders
-- [ ] A cell value containing `<img onerror>` renders as text (test included)
+- [x] Changing `rows` re-renders
+- [x] A cell value containing `<img onerror>` renders as text (test included)
 - Files: `src/lib/table/*`
 - Scope: S
 

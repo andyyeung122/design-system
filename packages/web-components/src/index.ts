@@ -7,3 +7,5 @@ export * from './lib/radio-group/radio-group.js';
 export * from './lib/select/select.js';
 export * from './lib/dialog/dialog.js';
 export * from './lib/tabs/tabs.js';
+export * from './lib/tooltip/tooltip.js';
+export * from './lib/table/table.js';
