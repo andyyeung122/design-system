@@ -1,15 +1,15 @@
 # Capability Map: Design System Monorepo (Status: APPROVED; storybook change PROPOSED 2026-11-23)
 
-| Module id       | Responsibility                                                                                                                                    | Depends on                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| workspace       | Nx monorepo, shared TS/lint/test config, project graph, per-project build/test targets, `nx release` to npm                                       | none                                                           |
-| web-components  | Framework-agnostic TS custom elements (basic, functional, minimal styling) + stories + Storybook tests                                            | workspace                                                      |
-| charts          | Separately built D3-based web-component charts + stories + tests                                                                                  | workspace                                                      |
-| react           | Build script: reads web-components manifest, generates React 18 wrappers; tests                                                                   | web-components                                                 |
-| react-charts    | Same generator applied to charts; tests                                                                                                           | charts                                                         |
-| ngx             | Angular library: ControlValueAccessor / ngModel / reactive-forms support for web components; tests                                                | web-components                                                 |
-| storybook-host  | One web-components Storybook (port 4400) that loads the `web-components` and `charts` stories directly, and composes `storybook-react` via `refs` | web-components, charts (story files + manifests, not packages) |
-| storybook-react | One React Storybook (port 4403) with the stories for `react` and `react-charts` wrappers, plus their story tests; composed into the host          | react, react-charts                                            |
+| Module id       | Responsibility                                                                                                                                                                                                       | Depends on                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| workspace       | Nx monorepo, shared TS/lint/test config, project graph, per-project build/test targets, `nx release` to npm                                                                                                          | none                                                           |
+| web-components  | Framework-agnostic TS custom elements (basic, functional, minimal styling) + stories (run by the host)                                                                                                               | workspace                                                      |
+| charts          | Separately built D3-based web-component charts + stories (run by the host) + unit tests                                                                                                                              | workspace                                                      |
+| react           | Build script: reads web-components manifest, generates React 18 wrappers; tests                                                                                                                                      | web-components                                                 |
+| react-charts    | Same generator applied to charts; tests                                                                                                                                                                              | charts                                                         |
+| ngx             | Angular library: ControlValueAccessor / ngModel / reactive-forms support for web components; tests                                                                                                                   | web-components                                                 |
+| storybook-host  | The only web-components Storybook (port 4400): loads the `web-components` and `charts` stories by path, shows them as separate sidebar groups, runs all their story tests, and composes `storybook-react` via `refs` | web-components, charts (story files + manifests, not packages) |
+| storybook-react | One React Storybook (port 4403) with the stories for `react` and `react-charts` wrappers, plus their story tests; composed into the host                                                                             | react, react-charts                                            |
 
 Build order: workspace -> web-components, charts -> storybook-host -> react, react-charts, ngx -> storybook-react (adds its `refs` entry to the host)
 
@@ -20,7 +20,7 @@ Decisions:
 - Components v1: button, input, checkbox, radio, select, textarea, switch, dialog, tabs, tooltip, table.
 - All publishable packages go to npm via `nx release`.
 - Runtime dependencies: `web-components` has zero. `charts` has D3 (five modules) as peer dependencies and no runtime dependencies. `react`, `react-charts` and `ngx` may depend on their frameworks and the libraries their Storybooks need.
-- (Proposed) One Storybook can only run one framework, so web-components and charts share the host, and React gets its own `storybook-react`, which the host composes by URL.
+- One Storybook runs one framework: web-components and charts have no Storybook of their own and share the host, while React gets `storybook-react` (holding both react and react-charts stories), which the host composes by URL. Ports: host 4400, storybook-react 4403.
 
 Notes:
 
