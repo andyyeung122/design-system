@@ -21,19 +21,19 @@ Source: tasks/plan.md, spec/SPEC-ngx.md. All commands run from the repo root.
 
 ## T2: DsValueAccessor, validation and reset
 
-- [ ] SC2 and SC3 for `ds-input`, `ds-textarea`, `ds-select` (pick an option) and `ds-radio-group` (click a radio)
-- [ ] `formControlName` inside a `formGroup`
-- [ ] SC4: `form.reset()` clears all six
-- [ ] SC5: a required `ds-input`, `ds-select` or `ds-checkbox` that's empty gives `{ required: true }`, and filled, valid; `type="email"` with `x` gives `{ typeMismatch: true }`
-- [ ] SC6: `ds-select` `[(ngModel)]="'b'"` with `@for` options that arrive later shows `b`
-- [ ] A probe: removing the `input` listener fails the value tests (checked once, then reverted)
+- [x] SC2 and SC3 for `ds-input`, `ds-textarea`, `ds-select` (pick an option) and `ds-radio-group` (click a radio)
+- [x] `formControlName` inside a `formGroup`
+- [x] SC4: `form.reset()` clears all six
+- [x] SC5: a required `ds-input`, `ds-select` or `ds-checkbox` that's empty gives `{ required: true }`, and filled, valid; `type="email"` with `x` gives `{ typeMismatch: true }`
+- [x] SC6: `ds-select` `[(ngModel)]="'b'"` with `@for` options that arrive later shows `b`
+- [x] A probe: removing the `input` listener fails the value tests (checked once, then reverted)
 - Files: `packages/ngx/src/lib/value-accessor.ts`, `*.spec.ts`, `src/index.ts`
 - Scope: M
 
 ## Checkpoint A
 
-- [ ] `npx nx run-many -t build test lint typecheck -p ngx` exits 0
-- [ ] Commit
+- [x] `npx nx run-many -t build test lint typecheck -p ngx` exits 0
+- [x] Commit
 
 ## T3: Manifest coverage, dependencies, fresh clone
 

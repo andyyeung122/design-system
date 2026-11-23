@@ -41,6 +41,39 @@ abstract class DsFormDirective<E extends FormElement, V>
 }
 
 /**
+ * Forms support for `ds-input`, `ds-textarea`, `ds-select` and `ds-radio-group`: the model
+ * is `value` (string), updated on every `input`. Leaving the element marks it touched.
+ */
+@Directive({
+  selector:
+    'ds-input[ngModel],ds-input[formControl],ds-input[formControlName],' +
+    'ds-textarea[ngModel],ds-textarea[formControl],ds-textarea[formControlName],' +
+    'ds-select[ngModel],ds-select[formControl],ds-select[formControlName],' +
+    'ds-radio-group[ngModel],ds-radio-group[formControl],ds-radio-group[formControlName]',
+  host: { '(input)': 'onChange(el.value)', '(focusout)': 'onTouched()' },
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => DsValueAccessor),
+      multi: true,
+    },
+    {
+      provide: NG_VALIDATORS,
+      useExisting: forwardRef(() => DsValueAccessor),
+      multi: true,
+    },
+  ],
+})
+export class DsValueAccessor extends DsFormDirective<
+  FormElement & { value: string },
+  string
+> {
+  writeValue(value: string | null): void {
+    this.el.value = value ?? '';
+  }
+}
+
+/**
  * Forms support for `ds-checkbox` and `ds-switch`: the model is `checked` (boolean),
  * updated on `change`. Leaving the element marks the control touched.
  */

@@ -28,7 +28,7 @@ T1 scaffold + DsCheckedAccessor (checkbox, switch) + browser tests
 ## Task List (details in tasks/todo.md)
 
 - [x] T1: Angular library and DsCheckedAccessor
-- [ ] T2: DsValueAccessor, validation and reset
+- [x] T2: DsValueAccessor, validation and reset
 
 ### Checkpoint A
 

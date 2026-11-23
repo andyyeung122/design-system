@@ -1,8 +1,8 @@
 import './lib/elements';
-import { DsCheckedAccessor } from './lib/accessors';
+import { DsCheckedAccessor, DsValueAccessor } from './lib/accessors';
 
-export { DsCheckedAccessor };
+export { DsCheckedAccessor, DsValueAccessor };
 export { validityErrors } from './lib/validity';
 
 /** Forms support for every ds-* form element: add to a standalone component's `imports`. */
-export const DS_FORMS = [DsCheckedAccessor] as const;
+export const DS_FORMS = [DsValueAccessor, DsCheckedAccessor] as const;
