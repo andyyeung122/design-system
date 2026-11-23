@@ -1,0 +1,38 @@
+{
+  "name": "@design-system/storybook-react",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@design-system/react": "0.0.1",
+    "@design-system/react-charts": "0.0.1"
+  },
+  "nx": {
+    "name": "storybook-react",
+    "targets": {
+      "storybook": {
+        "dependsOn": [
+          "^build"
+        ],
+        "options": {
+          "port": 4403
+        }
+      },
+      "build-storybook": {
+        "dependsOn": [
+          "^build"
+        ]
+      },
+      "test": {
+        "dependsOn": [
+          "^build"
+        ]
+      },
+      "test-storybook": {
+        "dependsOn": [
+          "^build"
+        ]
+      }
+    }
+  }
+}

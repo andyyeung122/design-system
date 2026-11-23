@@ -26,7 +26,7 @@ T1 scaffold + config + Input stories (test, 4403)
 
 ## Task List (details in tasks/todo.md)
 
-- [ ] T1: Scaffold storybook-react with the Input stories
+- [x] T1: Scaffold storybook-react with the Input stories
 - [ ] T2: All wrapper stories and the React-specific stories
 
 ### Checkpoint A

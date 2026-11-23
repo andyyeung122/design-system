@@ -9,9 +9,9 @@ Source: tasks/plan.md, spec/SPEC-storybook-react.md. All commands run from the r
 - Make the package private; dependencies `@design-system/react` and `@design-system/react-charts`; port 4403; Storybook and test targets depend on `^build`.
 - Set up `.storybook/{main,preview,vitest.setup}.ts`, `vitest.config.mts` (project `storybook`, D3 pre-bundled) and `src/components/input.stories.tsx` (`Default`, `Controlled`).
 
-- [ ] `npx nx storybook storybook-react` serves on 4403, and `index.json` lists `Components/Input`
-- [ ] `npx nx test storybook-react` passes `Default` and `Controlled` (typing updates `<output>`), with zero axe violations
-- [ ] A broken assertion fails it (checked once, then reverted)
+- [x] `npx nx storybook storybook-react` serves on 4403, and `index.json` lists `Components/Input`
+- [x] `npx nx test storybook-react` passes `Default` and `Controlled` (typing updates `<output>`), with zero axe violations
+- [x] A broken assertion fails it (checked once, then reverted)
 - Files: `packages/storybook-react/**`, root `package.json`
 - Scope: M
 

@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "out-tsc/storybook",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": ["node", "@vitest/browser/matchers"]
+  },
+  "include": ["src/**/*.stories.tsx", ".storybook/*.ts", "vitest.config.mts"]
+}

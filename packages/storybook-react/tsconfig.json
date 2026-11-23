@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "../react-charts"
+    },
+    {
+      "path": "../react"
+    },
+    {
+      "path": "./tsconfig.storybook.json"
+    }
+  ]
+}
