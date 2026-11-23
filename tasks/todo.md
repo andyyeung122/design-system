@@ -59,8 +59,8 @@ Source: tasks/plan.md, spec/SPEC-charts.md. All commands run from the repo root.
 
 ## T5: `ds-line-chart`
 
-- [ ] SC2b: K y-keys render K `<path>`s; `Date` x values use a time axis, and other values a point axis
-- [ ] Points are hover and click targets (SC6, SC7), and the table, empty state, resize and safe text all work (reusing the base)
+- [x] SC2b: K y-keys render K `<path>`s; `Date` x values use a time axis, and other values a point axis
+- [x] Points are hover and click targets (SC6, SC7), and the table, empty state, resize and safe text all work (reusing the base)
 - Stories: all the required ones from the spec (`Default`, `MultiSeries`, `UpdatesWithData`, `Empty`, `Tooltip`, `ClickEvent`, `Resize`, `TextIsSafe`)
 - Files: `src/lib/line-chart/*`
 - Scope: M

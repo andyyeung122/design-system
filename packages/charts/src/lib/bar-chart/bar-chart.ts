@@ -1,7 +1,8 @@
 import { max, min } from 'd3-array';
 import { axisBottom, axisLeft } from 'd3-axis';
 import { scaleBand, scaleLinear } from 'd3-scale';
-import { DsChart, type ChartFrame, type Datum } from '../shared/chart.js';
+import type { ChartFrame, Datum } from '../shared/chart.js';
+import { DsXYChart } from '../shared/xy-chart.js';
 import { define } from '../shared/define.js';
 
 interface Bar {
@@ -19,37 +20,7 @@ interface Bar {
  * @csspart svg - The chart SVG.
  * @csspart empty - The "No data" message.
  */
-export class DsBarChart extends DsChart {
-  // Every reflected property is listed so the manifest records its attribute.
-  static observedAttributes = ['label', 'height', 'x-key', 'y-keys'];
-
-  /** Row property used for the categories on the x axis. Reflects to `x-key`. */
-  get xKey(): string {
-    return this.getAttribute('x-key') ?? 'x';
-  }
-  set xKey(value: string) {
-    this.setAttribute('x-key', value);
-  }
-
-  /** Row properties plotted as bars, one series each. Reflects to `y-keys` (comma-separated). */
-  get yKeys(): string[] {
-    const keys = (this.getAttribute('y-keys') ?? 'y')
-      .split(',')
-      .map((k) => k.trim());
-    return keys.filter(Boolean);
-  }
-  set yKeys(value: string[]) {
-    this.setAttribute('y-keys', value.join(','));
-  }
-
-  protected seriesKeys(): string[] {
-    return this.yKeys;
-  }
-
-  protected tableKeys(): string[] {
-    return [this.xKey, ...this.yKeys];
-  }
-
+export class DsBarChart extends DsXYChart {
   protected draw({ g, width, height, data, keys, color }: ChartFrame): void {
     const category = (d: Datum) => String(d[this.xKey]);
     const bars: Bar[] = data.flatMap((datum, index) =>

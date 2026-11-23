@@ -62,7 +62,7 @@ T5 and T6 are independent of each other.
 
 ### Phase 2: Other charts
 
-- [ ] T5: `ds-line-chart`
+- [x] T5: `ds-line-chart`
 - [ ] T6: `ds-pie-chart` (+ donut)
 
 ### Phase 3: Finish

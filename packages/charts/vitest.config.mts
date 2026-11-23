@@ -23,6 +23,16 @@ export default defineConfig({
         plugins: [
           storybookTest({ configDir: path.join(dirname, '.storybook') }),
         ],
+        // Pre-bundle D3 up front: discovering it mid-run makes Vite reload and fail the open test file.
+        optimizeDeps: {
+          include: [
+            'd3-array',
+            'd3-axis',
+            'd3-scale',
+            'd3-selection',
+            'd3-shape',
+          ],
+        },
         test: {
           name: 'storybook',
           browser: {
