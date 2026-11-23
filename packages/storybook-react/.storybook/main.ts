@@ -15,16 +15,8 @@ const config: StorybookConfig = {
     name: getAbsolutePath('@storybook/react-vite'),
     options: {},
   },
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      // Keep the wrappers' own props; drop the ~250 HTML attributes from @types/react.
-      propFilter: (prop) =>
-        prop.parent
-          ? !/node_modules\/@types\/react/.test(prop.parent.fileName)
-          : true,
-    },
-  },
+  // Props tables come from the custom-elements manifest (preview.ts); docgen can't read dist.
+  typescript: { reactDocgen: false },
 };
 
 function getAbsolutePath(value: string): string {

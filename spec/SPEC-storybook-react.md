@@ -29,7 +29,8 @@ A React Storybook (port 4403) that shows the `@design-system/react` and `@design
 
    Starting `storybook:react` first and then `storybook:host` in another terminal shows the React section in the host.
 
-7. **New dev dependency:** `@storybook/react-vite@10.6.8`, the same version as the rest of Storybook. This spec's approval covers it.
+7. **Props tables come from the manifest (from review, T2).** react-docgen can't read the wrappers, because they are imported from `dist`. A preview `argTypesEnhancer` builds each table from `custom-elements.json`, using the generator's prop rule, with props and events in separate groups.
+8. **New dev dependency:** `@storybook/react-vite@10.6.8`, the same version as the rest of Storybook. This spec's approval covers it.
 
 ## Tech Stack
 
@@ -51,7 +52,8 @@ Build:       npx nx build-storybook storybook-react
 
 ```
 packages/storybook-react/
-  .storybook/main.ts          react-vite; stories: ../src/**/*.stories.tsx; react-docgen-typescript
+  .storybook/main.ts          react-vite; stories: ../src/**/*.stories.tsx; reactDocgen off
+  .storybook/manifest-arg-types.ts  props tables from the custom-elements manifests (from review)
   .storybook/preview.ts       autodocs, a11y test: 'error'
   .storybook/vitest.setup.ts
   src/components/<name>.stories.tsx    14 files (+ Controlled / WithState stories)

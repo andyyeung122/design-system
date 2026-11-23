@@ -27,7 +27,7 @@ T1 scaffold + config + Input stories (test, 4403)
 ## Task List (details in tasks/todo.md)
 
 - [x] T1: Scaffold storybook-react with the Input stories
-- [ ] T2: All wrapper stories and the React-specific stories
+- [x] T2: All wrapper stories and the React-specific stories
 
 ### Checkpoint A
 
@@ -38,13 +38,13 @@ T1 scaffold + config + Input stories (test, 4403)
 
 ## Risks and Mitigations
 
-| Risk                                                                                                                                                                  | Impact | Mitigation                                                                                                                                                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react-docgen-typescript` can't read props through the generic `createComponent` / `forwardRef` types, so the table is empty                                          | Med    | T2 checks the `Input` docs page right away. The fallback is explicit `argTypes` generated from the custom-elements manifest in `preview.ts`: a small loop, the same data the wrappers come from. If that's needed, I'll tell you before adding it. |
-| Starting the host **before** the React Storybook: Storybook checks refs when the host starts, so the React section may show as unavailable until the page is reloaded | Low    | Your order (React first) is the success criterion. T3 also tests host-first and reports exactly what happens, whether it works directly or needs a reload.                                                                                         |
-| Two Storybooks in one `run-many` compete for Vite's dependency pre-bundling on first start                                                                            | Low    | Each project has its own `cacheDir`. T3 checks a cold `npm run storybook`.                                                                                                                                                                         |
-| Charts stories reload Vite mid-test on a cold cache, as seen before                                                                                                   | Med    | Copy `optimizeDeps.include` for D3 into this Vitest config, the same as the host.                                                                                                                                                                  |
-| Hooks inside story `render` functions trip `react-hooks` lint rules                                                                                                   | Low    | Each story's stateful demo is a small named component (`function ControlledInput()`), which is valid hooks usage.                                                                                                                                  |
+| Risk                                                                                                                                                                  | Impact       | Mitigation                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| react-docgen can't read the wrappers from dist                                                                                                                        | **Happened** | You chose the manifest: `.storybook/manifest-arg-types.ts`                                                                                                 |
+| Starting the host **before** the React Storybook: Storybook checks refs when the host starts, so the React section may show as unavailable until the page is reloaded | Low          | Your order (React first) is the success criterion. T3 also tests host-first and reports exactly what happens, whether it works directly or needs a reload. |
+| Two Storybooks in one `run-many` compete for Vite's dependency pre-bundling on first start                                                                            | Low          | Each project has its own `cacheDir`. T3 checks a cold `npm run storybook`.                                                                                 |
+| Charts stories reload Vite mid-test on a cold cache, as seen before                                                                                                   | Med          | Copy `optimizeDeps.include` for D3 into this Vitest config, the same as the host.                                                                          |
+| Hooks inside story `render` functions trip `react-hooks` lint rules                                                                                                   | Low          | Each story's stateful demo is a small named component (`function ControlledInput()`), which is valid hooks usage.                                          |
 
 ## Open Questions
 

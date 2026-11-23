@@ -8,5 +8,10 @@
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": ["node", "@vitest/browser/matchers"]
   },
-  "include": ["src/**/*.stories.tsx", ".storybook/*.ts", "vitest.config.mts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    ".storybook/*.ts",
+    "vitest.config.mts"
+  ]
 }

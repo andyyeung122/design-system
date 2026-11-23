@@ -17,17 +17,17 @@ Source: tasks/plan.md, spec/SPEC-storybook-react.md. All commands run from the r
 
 ## T2: All wrapper stories and the React-specific stories
 
-- [ ] SC2: one `Default` for each of the 17 wrappers (14 `Components/*`, 3 `Charts/*`), plus `Select/Controlled`, `Dialog/OpenWithState`, `Tabs/WithState`, `Table/FromState`, `BarChart/UpdatesWithState` and `BarChart/ClickToSelect`. That's 24 stories.
-- [ ] SC5: each React-specific story's `play` proves the state round-trip
-- [ ] SC6: the `Input` docs props table lists `value`, `label`, `name`, `onInput` and `onChange`, and none of React's inherited HTML attributes
-- [ ] `npx nx test storybook-react` passes all 24
+- [x] SC2: one `Default` for each of the 17 wrappers (14 `Components/*`, 3 `Charts/*`), plus `Select/Controlled`, `Dialog/OpenWithState`, `Tabs/WithState`, `Table/FromState`, `BarChart/UpdatesWithState` and `BarChart/ClickToSelect`. That's 24 stories.
+- [x] SC5: each React-specific story's `play` proves the state round-trip
+- [x] SC6: the `Input` docs props table lists `value`, `label`, `name`, `onInput` and `onChange`, and none of React's inherited HTML attributes
+- [x] `npx nx test storybook-react` passes all 24
 - Files: `packages/storybook-react/src/{components,charts}/*.stories.tsx`, `.storybook/main.ts`
 - Scope: M
 
 ## Checkpoint A
 
-- [ ] `npx nx run-many -t build test lint typecheck -p storybook-react` exits 0
-- [ ] Commit
+- [x] `npx nx run-many -t build test lint typecheck -p storybook-react` exits 0
+- [x] Commit
 
 ## T3: Host composition and root scripts
 
