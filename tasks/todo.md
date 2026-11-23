@@ -73,15 +73,15 @@ The group is the form control; radios are children. Roving tabindex, arrow keys 
 
 `ds-option` is a data-only element. `ds-select` mirrors its children into a native `<select>` through a `MutationObserver` (children, `value`/`label`/`disabled`/`selected` attributes).
 
-- [ ] SC2 and SC4 pass
-- [ ] SC3: adding, removing or editing an option after render updates the native select; `selected` sets the initial value and reset goes back to it
+- [x] SC2 and SC4 pass
+- [x] SC3: adding, removing or editing an option after render updates the native select; `selected` sets the initial value and reset goes back to it
 - Files: `src/lib/select/{select.ts,select.stories.ts}`
 - Scope: M
 
 ## Checkpoint C: form criteria
 
-- [ ] SC2, SC3 and SC4 covered by stories for all 6 form controls
-- [ ] `npx nx run-many -t build test lint` exits 0
+- [x] SC2, SC3 and SC4 covered by stories for all 6 form controls
+- [x] `npx nx run-many -t build test lint` exits 0
 - [ ] Commit
 
 ## T8: `ds-dialog`

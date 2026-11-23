@@ -160,7 +160,10 @@ export class DsRadioGroup extends DsFormControl {
   }
 
   #radios(): DsRadio[] {
-    return [...this.querySelectorAll('ds-radio')];
+    const radios = [...this.querySelectorAll('ds-radio')];
+    // Children upgrade after this parent connects; upgrade now so getters exist.
+    for (const r of radios) customElements.upgrade(r);
+    return radios;
   }
 
   #select(radio: DsRadio, focus: boolean): void {
