@@ -46,7 +46,7 @@ T4–T7 are independent of each other, and so are T8–T11.
 
 ### Phase 2: Form controls
 
-- [ ] T3: `DsFormControl` base + `ds-input`
+- [x] T3: `DsFormControl` base + `ds-input`
 - [ ] T4: `ds-textarea` + `ds-checkbox`
 - [ ] T5: `ds-switch`
 

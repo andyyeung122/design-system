@@ -33,8 +33,8 @@ Add the `cem` target (analyzer config), make `build` depend on it, git-ignore `c
 
 Build the shared base class (see plan decisions) and `ds-input`. Stories: `Default`, `FormParticipation` (FormData, reset, required/validity, disabled), `Events` (`input`/`change` bubble + composed, value on target), `Types`.
 
-- [ ] SC2 (a)–(d) and SC4 pass for `ds-input`
-- [ ] The `label` attribute names the native input (no axe violation)
+- [x] SC2 (a)–(d) and SC4 pass for `ds-input`
+- [x] The `label` attribute names the native input (no axe violation)
 - Files: `src/lib/shared/form-control.ts`, `src/lib/input/{input.ts,input.stories.ts}`
 - Scope: M
 
