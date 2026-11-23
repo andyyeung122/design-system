@@ -100,6 +100,19 @@ export const DynamicOptions: Story = {
       await waitFor(() => expect(labels(h)).toContain('Kiwi'));
       await expect(h.value).toBe('pear');
     });
+    await step(
+      'a value set right after adding its option still applies',
+      async () => {
+        const added = document.createElement('ds-option');
+        added.value = 'date';
+        added.textContent = 'Date';
+        h.append(added);
+        h.value = 'date'; // before the options rebuild
+        await waitFor(() => expect(labels(h)).toContain('Date'));
+        await expect(h.value).toBe('date');
+        await expect(native(h).value).toBe('date');
+      },
+    );
   },
 };
 

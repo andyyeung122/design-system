@@ -62,12 +62,13 @@ export class DsSelect extends DsFormControl {
   static observedAttributes = ['name', 'disabled', 'required', 'label'];
 
   declare protected readonly control: HTMLSelectElement;
-  #dirty = false;
+  /** The value last chosen by the user or set via `value`; null follows `selected`. */
+  #picked: string | null = null;
 
   constructor() {
     super(template);
     this.control.addEventListener('input', () => {
-      this.#dirty = true;
+      this.#picked = this.control.value;
       this.sync();
     });
     new MutationObserver(() => this.#rebuild()).observe(this, {
@@ -89,6 +90,9 @@ export class DsSelect extends DsFormControl {
     return this.control.value;
   }
   set value(value: string) {
+    // Remembered so it still applies if the matching option is added or rebuilt later
+    // (options rebuild in a MutationObserver, after the code that set the value).
+    this.#picked = value;
     this.control.value = value;
     this.sync();
   }
@@ -98,12 +102,11 @@ export class DsSelect extends DsFormControl {
   }
 
   protected resetValue(): void {
-    this.#dirty = false;
+    this.#picked = null;
     this.#applyDefault();
   }
 
   #rebuild(): void {
-    const previous = this.control.value;
     this.control.replaceChildren(
       ...[...this.querySelectorAll('ds-option')].map((o) => {
         // Children upgrade after this parent connects; upgrade now so getters exist.
@@ -113,12 +116,13 @@ export class DsSelect extends DsFormControl {
         return opt;
       }),
     );
-    // Keep the user's pick if it still exists; otherwise follow `selected` attributes.
+    // Keep the picked value if an option has it; otherwise follow `selected` attributes.
+    const picked = this.#picked;
     if (
-      this.#dirty &&
-      [...this.control.options].some((o) => o.value === previous)
+      picked !== null &&
+      [...this.control.options].some((o) => o.value === picked)
     ) {
-      this.control.value = previous;
+      this.control.value = picked;
     } else {
       this.#applyDefault();
     }

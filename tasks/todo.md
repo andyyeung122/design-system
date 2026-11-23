@@ -41,10 +41,10 @@ Source: tasks/plan.md, spec/SPEC-react.md. All commands run from the repo root.
 
 ## T3: Behaviour across the generated components
 
-- [ ] SC4: `Table` columns and rows render cells; `Checkbox` `checked` toggles both ways; `<Select value="b">` selects b on first render (see the plan's risk if it doesn't)
-- [ ] SC5: `onDsTabChange` on `Tabs` receives `detail.index`
-- [ ] SC7: `<Button>Save</Button>` renders its text; `Select` with `Option` children works; React `onClick` fires
-- [ ] SC8: `<Input name="email">` inside a `<form>` appears in `FormData`, and `form.reset()` restores it
+- [x] SC4: `Table` columns and rows render cells; `Checkbox` `checked` toggles both ways; `<Select value="b">` selects b on first render (see the plan's risk if it doesn't)
+- [x] SC5: `onDsTabChange` on `Tabs` receives `detail.index`
+- [x] SC7: `<Button>Save</Button>` renders its text; `Select` with `Option` children works; React `onClick` fires
+- [x] SC8: `<Input name="email">` inside a `<form>` appears in `FormData`, and `form.reset()` restores it
 - Files: `packages/react/src/wrappers.spec.tsx`
 - Scope: S
 

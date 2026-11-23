@@ -2,9 +2,9 @@ import '@design-system/web-components/dialog';
 import '@design-system/web-components/input';
 import type { DsDialog, DsInput } from '@design-system/web-components';
 import { act, createRef, useState } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
 import { userEvent } from 'vitest/browser';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from '../../test/render.js';
 import { createComponent } from './create-component.js';
 
 // Hand-written calls, the same shape the generator will emit.
@@ -29,30 +29,12 @@ const Dialog = createComponent<
   events: { onDsOpen: 'ds-open', onDsClose: 'ds-close' },
 });
 
-(
-  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
-
-let root: Root | undefined;
-let host: HTMLElement | undefined;
-function render(ui: React.ReactNode) {
-  host = document.createElement('div');
-  document.body.append(host);
-  root = createRoot(host);
-  act(() => root?.render(ui));
-  return host;
-}
-afterEach(() => {
-  act(() => root?.unmount());
-  host?.remove();
-});
-
 const inner = (el: DsInput) =>
   el.shadowRoot?.querySelector('input') as HTMLInputElement;
 
 describe('createComponent', () => {
   it('sets known props as properties, not attributes', () => {
-    const view = render(<Input label="Email" value="a@b.c" />);
+    const { container: view } = render(<Input label="Email" value="a@b.c" />);
     const el = view.querySelector('ds-input') as DsInput;
     expect(el.value).toBe('a@b.c');
     expect(inner(el).value).toBe('a@b.c');
@@ -78,7 +60,7 @@ describe('createComponent', () => {
         </>
       );
     }
-    const view = render(<Form />);
+    const { container: view } = render(<Form />);
     const el = view.querySelector('ds-input') as DsInput;
     el.focus();
     await act(() => userEvent.keyboard('abc'));
@@ -116,13 +98,15 @@ describe('createComponent', () => {
   it('calls the latest handler once per native event, with the native event', () => {
     const first = vi.fn();
     const second = vi.fn();
-    const view = render(<Input label="X" onChange={first} />);
+    const { container: view, rerender } = render(
+      <Input label="X" onChange={first} />,
+    );
     const el = view.querySelector('ds-input') as DsInput;
     const event = new Event('change');
     el.dispatchEvent(event);
     expect(first).toHaveBeenCalledExactlyOnceWith(event);
 
-    act(() => root?.render(<Input label="X" onChange={second} />));
+    rerender(<Input label="X" onChange={second} />);
     el.dispatchEvent(new Event('change'));
     expect(first).toHaveBeenCalledTimes(1);
     expect(second).toHaveBeenCalledTimes(1);
@@ -130,9 +114,11 @@ describe('createComponent', () => {
 
   it('removes listeners on unmount', () => {
     const onDsClose = vi.fn();
-    const view = render(<Dialog label="D" onDsClose={onDsClose} />);
+    const { container: view, rerender } = render(
+      <Dialog label="D" onDsClose={onDsClose} />,
+    );
     const el = view.querySelector('ds-dialog') as DsDialog;
-    act(() => root?.render(null));
+    rerender(null);
     el.dispatchEvent(new Event('ds-close'));
     expect(onDsClose).not.toHaveBeenCalled();
   });
@@ -140,18 +126,16 @@ describe('createComponent', () => {
   it('custom events fire through open/close', async () => {
     const onDsOpen = vi.fn();
     const onDsClose = vi.fn();
-    const view = render(
+    const { container: view, rerender } = render(
       <Dialog label="Confirm" onDsOpen={onDsOpen} onDsClose={onDsClose}>
         Body
       </Dialog>,
     );
     const el = view.querySelector('ds-dialog') as DsDialog;
-    act(() =>
-      root?.render(
-        <Dialog label="Confirm" open onDsOpen={onDsOpen} onDsClose={onDsClose}>
-          Body
-        </Dialog>,
-      ),
+    rerender(
+      <Dialog label="Confirm" open onDsOpen={onDsOpen} onDsClose={onDsClose}>
+        Body
+      </Dialog>,
     );
     expect(el.open).toBe(true);
     expect(onDsOpen).toHaveBeenCalledTimes(1);
@@ -162,7 +146,7 @@ describe('createComponent', () => {
 
   it('forwards ref to the element and passes other props through', () => {
     const ref = createRef<DsInput>();
-    const view = render(
+    const { container: view } = render(
       <Input
         ref={ref}
         label="L"

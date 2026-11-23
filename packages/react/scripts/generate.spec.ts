@@ -158,5 +158,6 @@ describe('generate', () => {
     }
     expect(status).toBe(1);
     expect(stderr).toContain('Manifest not found');
-  });
+    // Spawns Node and loads Prettier: slow when the browser tests run in parallel.
+  }, 30_000);
 });
