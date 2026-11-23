@@ -1,4 +1,4 @@
-# Spec: ngx — V1 (Status: DRAFT)
+# Spec: ngx — V1 (Status: APPROVED)
 
 Module: `ngx` (see spec/capability-map.md)
 
@@ -164,7 +164,7 @@ Plus:
 
 ## Open Questions
 
-1. **Angular version range.** Recommended: `>=22.0.0 <23.0.0`, the version it's built and tested with. Supporting older majors would mean building with the oldest one and testing each. Tell me if your apps use an older Angular.
-2. **Scope.** Recommended: forms only, per decision 5. If you want the typed per-element wrappers in V1 as well, say so. They would be a generator like the React one, and roughly double this module.
+Resolved at approval (2026-11-23), with the recommended answers:
 
-If you approve without answering, I'll use the recommended answers.
+1. **Angular version range:** peers `@angular/core` and `@angular/forms` at `>=22.0.0 <23.0.0`.
+2. **Scope:** forms only. The typed per-element wrappers stay deferred.
