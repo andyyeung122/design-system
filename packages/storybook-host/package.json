@@ -3,22 +3,60 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    "./package.json": "./package.json",
-    ".": {
-      "@design-system/source": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    }
-  },
   "nx": {
-    "name": "storybook-host"
-  },
-  "dependencies": {
-    "tslib": "^2.3.0"
+    "name": "storybook-host",
+    "implicitDependencies": [
+      "web-components",
+      "charts"
+    ],
+    "targets": {
+      "storybook": {
+        "dependsOn": [
+          {
+            "projects": [
+              "web-components",
+              "charts"
+            ],
+            "target": "cem"
+          }
+        ],
+        "options": {
+          "port": 4400
+        }
+      },
+      "build-storybook": {
+        "dependsOn": [
+          {
+            "projects": [
+              "web-components",
+              "charts"
+            ],
+            "target": "cem"
+          }
+        ]
+      },
+      "test": {
+        "dependsOn": [
+          {
+            "projects": [
+              "web-components",
+              "charts"
+            ],
+            "target": "cem"
+          }
+        ]
+      },
+      "test-storybook": {
+        "dependsOn": [
+          {
+            "projects": [
+              "web-components",
+              "charts"
+            ],
+            "target": "cem"
+          }
+        ]
+      }
+    }
   }
 }

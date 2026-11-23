@@ -4,10 +4,13 @@
   "include": [],
   "references": [
     {
-      "path": "./tsconfig.lib.json"
+      "path": "../web-components"
     },
     {
-      "path": "./tsconfig.spec.json"
+      "path": "../charts"
+    },
+    {
+      "path": "./tsconfig.storybook.json"
     }
   ]
 }

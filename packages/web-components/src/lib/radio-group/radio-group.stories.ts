@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect, fn, userEvent } from 'storybook/test';
-import { formContract } from '../../../.storybook/helpers.js';
+import { formContract } from '../../../stories/helpers.js';
 import type { DsRadio, DsRadioGroup } from './radio-group.js';
 import './radio-group.js';
 

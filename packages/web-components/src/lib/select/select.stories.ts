@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
-import { formContract } from '../../../.storybook/helpers.js';
+import { formContract } from '../../../stories/helpers.js';
 import type { DsSelect } from './select.js';
 import './select.js';
 

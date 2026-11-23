@@ -10,7 +10,7 @@ import {
   svg,
   table,
   tooltip,
-} from '../../../.storybook/helpers.js';
+} from '../../../stories/helpers.js';
 import { DsBarChart } from './bar-chart.js';
 
 const sales = [

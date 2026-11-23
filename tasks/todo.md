@@ -8,11 +8,11 @@ Source: tasks/plan.md, spec/SPEC-storybook-host.md. All commands run from the re
 - In `package.json`: set `implicitDependencies` and `dependsOn` both packages' `cem`, with port 4400.
 - Move each package's `.storybook/helpers.ts` to `stories/helpers.ts` and update the 9 story imports.
 
-- [ ] `npx nx storybook storybook-host` serves on 4400; `index.json` has 84 entries; the sidebar groups are `Components` (11) and `Charts` (3)
-- [ ] The `ds-input` and `ds-bar-chart` docs pages both show attribute tables (merged manifest)
-- [ ] `npx nx test storybook-host` passes with exactly 70 story tests, including on a cold Vite cache
-- [ ] A broken assertion in a charts story fails `nx test storybook-host` (checked once, then reverted)
-- [ ] 4401 and 4402 still work (removed in T2)
+- [x] `npx nx storybook storybook-host` serves on 4400; `index.json` has 84 entries; the sidebar groups are `Components` (11) and `Charts` (3)
+- [x] The `ds-input` and `ds-bar-chart` docs pages both show attribute tables (merged manifest)
+- [x] `npx nx test storybook-host` passes with exactly 70 story tests, including on a cold Vite cache
+- [x] A broken assertion in a charts story fails `nx test storybook-host` (checked once, then reverted)
+- [x] 4401 and 4402 still work (removed in T2)
 - Files: `packages/storybook-host/**`, `packages/{web-components,charts}/stories/helpers.ts`, 9 `*.stories.ts` (import line only), both packages' `tsconfig.storybook.json`
 - Scope: M
 

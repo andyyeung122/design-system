@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect, fn, userEvent } from 'storybook/test';
-import { clear, commit } from '../../../.storybook/helpers.js';
+import { clear, commit } from '../../../stories/helpers.js';
 import type { DsInput } from './input.js';
 import './input.js';
 

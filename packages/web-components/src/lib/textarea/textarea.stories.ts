@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect, fn, userEvent } from 'storybook/test';
-import { clear, commit, formContract } from '../../../.storybook/helpers.js';
+import { clear, commit, formContract } from '../../../stories/helpers.js';
 import type { DsTextarea } from './textarea.js';
 import './textarea.js';
 

@@ -10,7 +10,7 @@ import {
   svg,
   table,
   tooltip,
-} from '../../../.storybook/helpers.js';
+} from '../../../stories/helpers.js';
 import type { DsLineChart } from './line-chart.js';
 import './line-chart.js';
 
