@@ -52,7 +52,7 @@
     }
   ],
   "release": {
-    "projects": ["!@design-system/source"],
+    "projects": ["*", "!@design-system/source"],
     "version": {
       "preVersionCommand": "npx nx run-many -t build"
     }
