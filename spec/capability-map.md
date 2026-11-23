@@ -1,4 +1,4 @@
-# Capability Map: Design System Monorepo (Status: APPROVED; storybook change PROPOSED 2026-11-23)
+# Capability Map: Design System Monorepo (Status: APPROVED; storybook change approved 2026-11-23)
 
 | Module id       | Responsibility                                                                                                                                                                                                       | Depends on                                                     |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |

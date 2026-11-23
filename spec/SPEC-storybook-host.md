@@ -1,4 +1,4 @@
-# Spec: storybook-host — V1 (Status: DRAFT)
+# Spec: storybook-host — V1 (Status: APPROVED)
 
 Module: `storybook-host` (see spec/capability-map.md)
 

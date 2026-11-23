@@ -1,85 +1,53 @@
-# Implementation Plan: charts
+# Implementation Plan: storybook-host
 
-Source spec: spec/SPEC-charts.md (approved)
-Previous plan (web-components, complete): see git history, commit e235014.
+Source spec: spec/SPEC-storybook-host.md (approved)
+Previous plan (charts, complete): see git history, commit 758d29f.
 
 ## Overview
 
-Build `ds-bar-chart`, `ds-line-chart` and `ds-pie-chart` in `packages/charts` on one shared `DsChart` base, with D3 as peer dependencies, Storybook on port 4402, and the same story-test and manifest setup as `web-components`. The bar chart is built first and drives every shared feature (empty state, table, legend, tooltip, click, resize, batching). Line and pie then only add their `draw()`.
+Turn the placeholder `packages/storybook-host` into the only Storybook for `web-components` and `charts`: one sidebar with **Components** and **Charts** groups on port 4400, running all 70 story tests. Then remove the two package Storybooks. The host comes up first, alongside the existing ones, so story testing never breaks between the two steps.
 
 ## Architecture Decisions
 
-- **Copy the web-components tooling, don't share it.** The `.storybook/` config, `vitest.config.mts`, the `cem` target and the deps/manifest tests are copied and adapted. Shared config would couple two packages the map keeps separate. It's about 80 lines, and the patterns are already proven.
-- **`DsChart` owns the lifecycle; subclasses only `draw()`.** The base class handles:
-  - `data` (property, including when it's set before the element is defined)
-  - `label` / `height`
-  - a `ResizeObserver` on the host (`display: block`, width taken from `clientWidth`)
-  - one `requestAnimationFrame` render per batch of changes
-  - the empty state
-  - the hidden table
-  - the legend
-  - the tooltip
-  - `ds-chart-click`
-  - colors
-
-  `draw(frame)` gets a cleared `<g>` inside the margins, the inner width and height, the data, the series keys and `color(i)`. It returns nothing. Marks get their hover and click wiring through one base helper, `this.interactive(selection, info)`, so tooltip and click behave the same in all three charts.
-
-- **Colors are CSS custom properties.** `color(i)` returns `var(--ds-chart-color-N, <default>)`, which is set as the SVG `fill`/`stroke`. Consumers can override it without JavaScript, and there's no `d3-scale-chromatic` dependency.
-- **Tooltip:** one absolutely positioned `<div part="tooltip">` in the shadow root, written with `textContent` and positioned from the pointer event. It's hidden on `pointerleave`.
-- **Hidden table:** a visually hidden native `<table>` built from `data` and the series keys, with `textContent` only. axe checks it like any other table.
-- **Scales:** bar uses `scaleBand` (categories) with an inner `scaleBand` for groups and `scaleLinear` for y. Line uses `scaleTime` when every x is a `Date`, otherwise `scalePoint`. Pie uses `pie()` + `arc()` with `innerRadius = inner-radius × outer radius`.
-- **D3 as peer dependencies:** the five modules go into charts' `peerDependencies` (`^` the current majors) and into the root `devDependencies`. The root copy lets the workspace build, test and run Storybook without each package installing D3.
-- **Donut check by geometry:** the test calls `elementFromPoint` at the chart's centre. With a donut it hits the SVG background, and with a plain pie it hits an arc. That tests real rendering, not an internal attribute.
-- **Tests wait with `waitFor`,** because rendering happens in `requestAnimationFrame`. There's no `updateComplete` API: the spec doesn't include one, and adding it would widen the public API.
+- **Add the host first, then remove the package Storybooks.** T1 makes the host run all 70 stories while 4401 and 4402 still work. T2 deletes the package configs only after the host has proven it covers them. If T1 hits a blocker, nothing that already works is broken.
+- **The host config is the union of the two package configs, which are nearly identical already:**
+  - `main.ts`: two story globs and the same addons
+  - `preview.ts`: the merged manifest and `a11y: { test: 'error' }`
+  - `vitest.config.mts`: one browser project named `storybook`, with D3 pre-bundled
+- **Shared story helpers move to `packages/<pkg>/stories/helpers.ts`.** That's outside `src/`, so `tsconfig.lib.json` never builds or publishes them. The package's `tsconfig.storybook.json` adds `stories/*.ts`, so the stories and helpers are still typechecked where they live. Nine story files change one import line each.
+- **The host depends on the packages through `implicitDependencies`**, plus `dependsOn` for both packages' `cem` targets on `storybook`, `build-storybook` and `test`. There's no `package.json` dependency, because the host reads source and manifests by path, not `dist`.
+- **Vite file access:** the stories sit outside the host's root. Vite allows files anywhere in the workspace (npm workspaces root) by default, so no `server.fs.allow` is needed. T1 confirms this the first time Storybook serves.
 
 ## Dependency Graph
 
 ```
-T1 tooling + DsChart core + bar (single series, empty state)
- └─ T2 table + legend + colors + multi-series bar + safe text
-     └─ T3 tooltip + click
-         └─ T4 resize + update batching proven on bar
-             ├─ T5 ds-line-chart
-             └─ T6 ds-pie-chart
-T5, T6 ─ T7 manifest test, index, npm script, full criteria pass
+T1 host Storybook + tests (runs beside 4401/4402)
+ └─ T2 remove package Storybooks, scripts → host only
+     └─ T3 fold changes into shipped specs/README, full criteria pass
 ```
 
-T5 and T6 are independent of each other.
+The order is strictly sequential, because each task depends on the previous one being green.
 
 ## Task List (details in tasks/todo.md)
 
-### Phase 1: Bar chart + shared base
-
-- [x] T1: Tooling, peer deps, `DsChart` core, `ds-bar-chart` single series + empty state
-- [x] T2: Hidden table, legend, colors, grouped bars, safe text
+- [ ] T1: Host Storybook serving and testing all stories from both packages
+- [ ] T2: Remove the package Storybooks and their scripts
 
 ### Checkpoint A
 
-- [x] T3: Tooltip and `ds-chart-click`
-- [x] T4: Resize and render batching
+- [ ] T3: Update the shipped specs and README; full criteria pass
 
-### Checkpoint B: the bar chart meets every chart criterion
-
-### Phase 2: Other charts
-
-- [x] T5: `ds-line-chart`
-- [x] T6: `ds-pie-chart` (+ donut)
-
-### Phase 3: Finish
-
-- [x] T7: Manifest test, root index, `storybook:charts` script, full criteria pass
-
-### Checkpoint C: SPEC-charts SC1–SC12, then review with you
+### Checkpoint B: SPEC-storybook-host SC1–SC8, then review with you
 
 ## Risks and Mitigations
 
-| Risk                                                                                            | Impact | Mitigation                                                                                                                                                                                                                                                                        |
-| ----------------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A chart with a hidden `<table>` and an SVG fails axe (e.g. `svg-img-alt`, or duplicate content) | Med    | T1 gives the SVG `role="img"` + `aria-label`. T2 adds the table and checks axe in the same task. If axe objects, stop and adjust before more charts copy the pattern.                                                                                                             |
-| `ResizeObserver` loops or never fires in headless Chromium                                      | Med    | T4 tests it by changing the wrapper's style width and waiting with `waitFor`. The observer only schedules a frame and never writes size synchronously.                                                                                                                            |
-| Simulated pointer events don't reach SVG elements inside shadow DOM                             | Med    | Marks get `pointerenter`/`pointerleave`/`click` listeners directly, and tests target the mark elements (`shadowRoot.querySelectorAll('rect')`). If `userEvent.hover` can't reach them, dispatch the same pointer events the browser would, as `web-components` does for `change`. |
-| Peer-only D3 breaks Vite's dependency pre-bundling in Storybook                                 | Low    | The root dev install gives Vite a resolvable copy. Checked in T1 when Storybook first starts.                                                                                                                                                                                     |
-| Time-scale tick text varies by locale or timezone, so tests flake                               | Low    | Line tests assert the tick count and that the first/last ticks fall inside the data range, not exact strings.                                                                                                                                                                     |
+| Risk                                                                  | Impact | Mitigation                                                                                                                                                                                 |
+| --------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `addon-vitest` doesn't pick up story files outside the host directory | High   | T1 checks that the test count is exactly 70 before anything is deleted. Fallback: list explicit `include` globs in the Vitest project.                                                     |
+| Charts stories reload Vite on a cold cache (seen in charts T5)        | Med    | Copy `optimizeDeps.include` for D3 into the host config. T1 checks a run with an empty cache.                                                                                              |
+| Duplicate story ids (`components-…` vs `charts-…`)                    | Low    | The titles already differ by group, so there are no collisions. Storybook fails at startup if there are any, so it can't go unnoticed.                                                     |
+| Nx stops typechecking stories after `.storybook/` is removed          | Med    | The package `typecheck` target follows `tsconfig.json` references, which still include `tsconfig.storybook.json`. T2 introduces a type error once to confirm it's caught, then reverts it. |
+| A typo in `implicitDependencies` leaves `nx affected` silently blind  | Low    | T3 runs `nx show projects --affected` after touching a charts story and expects `storybook-host`.                                                                                          |
 
 ## Open Questions
 
