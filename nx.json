@@ -9,6 +9,7 @@
       "!{projectRoot}/src/test-setup.[jt]s",
       "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
       "!{projectRoot}/.storybook/**/*",
+      "!{projectRoot}/stories/**/*",
       "!{projectRoot}/tsconfig.storybook.json"
     ],
     "sharedGlobals": []

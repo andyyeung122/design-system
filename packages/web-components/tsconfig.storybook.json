@@ -16,8 +16,6 @@
     "src/**/*.stories.jsx",
     "src/**/*.stories.tsx",
     "src/**/*.stories.mdx",
-    ".storybook/*.js",
-    ".storybook/*.ts",
     "stories/*.ts",
     "custom-elements.json"
   ],

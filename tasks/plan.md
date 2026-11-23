@@ -31,7 +31,7 @@ The order is strictly sequential, because each task depends on the previous one 
 ## Task List (details in tasks/todo.md)
 
 - [x] T1: Host Storybook serving and testing all stories from both packages
-- [ ] T2: Remove the package Storybooks and their scripts
+- [x] T2: Remove the package Storybooks and their scripts
 
 ### Checkpoint A
 

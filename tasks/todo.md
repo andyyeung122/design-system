@@ -22,16 +22,16 @@ Source: tasks/plan.md, spec/SPEC-storybook-host.md. All commands run from the re
 - Remove their `storybook` / `build-storybook` / `test-storybook` target overrides.
 - In the root `package.json`: remove `storybook:wc` and `storybook:charts`, and add `"storybook": "nx storybook storybook-host"`.
 
-- [ ] SC5: `nx show project web-components` and `nx show project charts` list no Storybook targets, and their `test` targets pass (unit only)
-- [ ] A type error in a story still fails `nx typecheck charts` (checked once, then reverted)
-- [ ] `npm run storybook` serves on 4400
+- [x] SC5: `nx show project web-components` and `nx show project charts` list no Storybook targets, and their `test` targets pass (unit only)
+- [x] A type error in a story still fails `nx typecheck charts` (checked once, then reverted)
+- [x] `npm run storybook` serves on 4400
 - Files: both packages' `.storybook/` (deleted), `vitest.config.mts`, `package.json`, `tsconfig.storybook.json`; root `package.json`
 - Scope: S
 
 ## Checkpoint A
 
-- [ ] `npx nx run-many -t build test lint typecheck` exits 0
-- [ ] Commit
+- [x] `npx nx run-many -t build test lint typecheck` exits 0
+- [x] Commit
 
 ## T3: Update the shipped specs and README; full criteria pass
 

@@ -62,24 +62,6 @@
           "build",
           "^build"
         ]
-      },
-      "storybook": {
-        "dependsOn": [
-          "cem"
-        ],
-        "options": {
-          "port": 4401
-        }
-      },
-      "build-storybook": {
-        "dependsOn": [
-          "cem"
-        ]
-      },
-      "test-storybook": {
-        "dependsOn": [
-          "cem"
-        ]
       }
     }
   }
