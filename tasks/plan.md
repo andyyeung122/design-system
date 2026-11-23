@@ -35,7 +35,7 @@ The order is strictly sequential, because each task depends on the previous one 
 
 ### Checkpoint A
 
-- [ ] T3: Update the shipped specs and README; full criteria pass
+- [x] T3: Update the shipped specs and README; full criteria pass
 
 ### Checkpoint B: SPEC-storybook-host SC1–SC8, then review with you
 

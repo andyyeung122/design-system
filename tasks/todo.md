@@ -35,14 +35,27 @@ Source: tasks/plan.md, spec/SPEC-storybook-host.md. All commands run from the re
 
 ## T3: Update the shipped specs and README; full criteria pass
 
-- [ ] SPEC-web-components and SPEC-charts: replace the port 4401/4402 and story-test references with a pointer to the host
-- [ ] README: the Storybook section now says `npm run storybook` → 4400
-- [ ] SC6: a clean clone runs `npx nx build-storybook storybook-host` successfully
-- [ ] SC7: `implicitDependencies` are listed; touching a charts story makes `storybook-host` affected; `nx release --dry-run` is skipped at your request, and the host is already excluded in `nx.json`
+- [x] SPEC-web-components and SPEC-charts: replace the port 4401/4402 and story-test references with a pointer to the host
+- [x] README: the Storybook section now says `npm run storybook` → 4400
+- [x] SC6: a clean clone runs `npx nx build-storybook storybook-host` successfully
+- [x] SC7: `implicitDependencies` are listed; touching a charts story makes `storybook-host` affected; `nx release --dry-run` is skipped at your request, and the host is already excluded in `nx.json`
 - Files: `spec/SPEC-web-components.md`, `spec/SPEC-charts.md`, `README.md`
 - Scope: S
 
 ## Checkpoint B
 
-- [ ] Every SPEC-storybook-host criterion is ticked with its proof
+- [x] Every SPEC-storybook-host criterion is ticked with its proof
 - [ ] Commit, then review with you before writing SPEC-react.md
+
+### Evidence (2026-11-23)
+
+| SC  | Proof                                                                                                                                                                                    |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `npm run storybook` → 4400; sidebar groups Components (11), Charts (3)                                                                                                                   |
+| 2   | `index.json`: 84 entries (dev and clean-clone static build)                                                                                                                              |
+| 3   | Playwright: `components-input--docs` and `charts-bar-chart--docs` both render arg tables from the merged manifest                                                                        |
+| 4   | `nx test storybook-host`: 70/70, also cold cache; a broken pie assertion → 1 failed                                                                                                      |
+| 5   | `nx show project web-components/charts`: no storybook targets; `.storybook/` deleted; `storybook:wc`/`storybook:charts` removed; unit tests 18 + 7 pass                                  |
+| 6   | Fresh clone + `npm ci` → `nx build-storybook storybook-host` runs both `cem` first, succeeds                                                                                             |
+| 7   | `implicitDependencies` [web-components, charts]; touching a charts story → affected `charts, storybook-host`; host excluded from release in `nx.json` (dry run skipped per your request) |
+| 8   | `npx nx run-many -t build test lint typecheck`: 6 projects green                                                                                                                         |
