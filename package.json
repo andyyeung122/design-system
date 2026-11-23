@@ -5,6 +5,7 @@
   "scripts": {
     "storybook": "nx storybook storybook-host",
     "generate:react": "nx run react:generate",
+    "generate:react-charts": "nx run react-charts:generate",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test",
     "lint": "nx run-many -t lint"
