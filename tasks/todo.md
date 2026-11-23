@@ -7,8 +7,8 @@ Source: tasks/plan.md, spec/SPEC-react-charts.md. All commands run from the repo
 - Add `packages/react/src/runtime/index.ts`, which re-exports `createComponent`, `EventFor`, `Wrapper` and `WrapperProps`.
 - Add a `./runtime` export to `packages/react/package.json`, with the source, types, import and default conditions.
 
-- [ ] SC8: `src/runtime/index.spec.tsx` imports only the runtime and finds no `ds-*` element defined
-- [ ] `npx nx run-many -t build test lint typecheck -p react` exits 0, and `dist/runtime/index.js` exists
+- [x] SC8: `src/runtime/index.spec.tsx` imports only the runtime and finds no `ds-*` element defined
+- [x] `npx nx run-many -t build test lint typecheck -p react` exits 0, and `dist/runtime/index.js` exists
 - Files: `packages/react/src/runtime/index.ts`, `packages/react/src/runtime/index.spec.tsx`, `packages/react/package.json`
 - Scope: XS
 

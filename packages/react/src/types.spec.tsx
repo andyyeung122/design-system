@@ -3,6 +3,9 @@ import { Input, Tabs } from './index.js';
 
 // Type-level checks: `nx typecheck react` fails if a valid line stops compiling, or if an
 // expected-error line below compiles. Building the elements doesn't render them.
+// Kept on its own line so formatting can never move it away from the directive above its use.
+const wrongHandler = (e: CustomEvent<{ index: string }>) => e;
+
 function typeChecks() {
   return [
     <Input
@@ -18,10 +21,7 @@ function typeChecks() {
     // @ts-expect-error wrong prop type: value is a string
     <Input key="type" value={42} />,
     // @ts-expect-error wrong handler type: detail.index is a number
-    <Tabs
-      key="handler"
-      onDsTabChange={(e: CustomEvent<{ index: string }>) => e}
-    />,
+    <Tabs key="handler" onDsTabChange={wrongHandler} />,
   ];
 }
 
