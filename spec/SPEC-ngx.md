@@ -152,7 +152,7 @@ Plus:
    - `ds-input type="email"` with `x` gives `{ typeMismatch: true }`.
 6. `ds-select` with `[(ngModel)]` and options rendered by `@for` from async data shows the model value once the options arrive. This is the case the earlier `ds-select` fix covers.
 7. A test reads `custom-elements.json` and fails if any form-associated element is matched by neither directive's selector. A probe confirms it: dropping `ds-switch` from the selector fails it, then the change is reverted.
-8. Peers are `@angular/core` and `@angular/forms` only, and the dependency is `@design-system/web-components` only. Built `dist` imports only `@angular/*`, `rxjs` and `@design-system/web-components/*`.
+8. Peers are `@angular/core` and `@angular/forms` only, and the dependency is `@design-system/web-components` only. (From T3: the published `package.json` also lists `tslib`, which ng-packagr adds to every Angular library so that helper versions match Angular's.) Built `dist` imports only `@angular/*`, `rxjs` and `@design-system/web-components/*`.
 9. A fresh clone runs `npm ci` and `npx nx run-many -t build test lint typecheck -p ngx` successfully, and the whole workspace stays green.
 
 ## Out of Scope (Deferred)

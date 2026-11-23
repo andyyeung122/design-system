@@ -42,7 +42,7 @@
       },
       "test": {
         "dependsOn": [
-          "^build"
+          "build"
         ]
       },
       "nx-release-publish": {

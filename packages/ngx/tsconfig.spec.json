@@ -2,7 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
-    "types": ["node", "@vitest/browser/matchers"]
+    "types": ["node", "@vitest/browser/matchers"],
+    "resolveJsonModule": true
   },
   "include": ["vitest.config.mts", "src/**/*.ts"]
 }
