@@ -71,8 +71,7 @@
       },
       "test": {
         "dependsOn": [
-          "generate",
-          "^build"
+          "build"
         ]
       }
     }
