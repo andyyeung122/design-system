@@ -1,4 +1,4 @@
-# Spec: react-charts — V1 (Status: DRAFT)
+# Spec: react-charts — V1 (Status: APPROVED)
 
 Module: `react-charts` (see spec/capability-map.md)
 

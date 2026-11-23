@@ -1,58 +1,50 @@
-# Implementation Plan: react
+# Implementation Plan: react-charts
 
-Source spec: spec/SPEC-react.md (approved)
-Previous plan (storybook-host, complete): see git history, commit 6dfe626.
+Source spec: spec/SPEC-react-charts.md (approved)
+Previous plan (react, complete): see git history, commit 9a9ac7f.
 
 ## Overview
 
-Build `@design-system/react`: a hand-written runtime helper, `createComponent`, plus a TypeScript generator that reads `web-components/custom-elements.json` and writes one wrapper per tag into a git-ignored `src/generated/`. An Nx `generate` target sits between `web-components:cem` and `react:build`, `test`, `typecheck` and `lint`.
+The generator and runtime already exist and already emit the right chart props, so this module is mostly wiring. There are three parts:
 
-The riskiest part comes first: the React 18 ↔ custom element runtime behaviour (properties, events, controlled value). It's proven against a hand-written `createComponent` call before any generator exists. The generator then only has to emit data the runtime already handles.
+- a `./runtime` subpath on `@design-system/react`
+- the `react-charts` package, with its `generate` target pointed at the charts manifest
+- browser tests for what's specific to charts: array props, `requestAnimationFrame` rendering and the typed click detail
 
 ## Architecture Decisions
 
-- **The runtime is tested first, through `createComponent` directly.** Once T1 proves the runtime against hand-written calls, a generator bug can only mean "wrong data emitted", which the node tests catch cheaply.
-- **The generator is a pure function plus a thin CLI.** `render(manifest, { packageName }) → Map<filename, source>` is unit-tested with a fixture manifest. `main()` adds the file I/O on top: it parses `--manifest`, `--package` and `--out`, writes the files, deletes stale ones, and runs Prettier. `react-charts` will call the same CLI with its own arguments.
-- **Prop selection rule, applied straight from the manifest:** fields with `kind: 'field'` that are not `static`, not `readonly`, have no `privacy` of `private` or `protected`, and whose names don't start with `#`. Inherited members are already flattened into each declaration by the analyzer. Events come from `declaration.events`.
-- **Subpath import:** each wrapper registers its element with `@design-system/<pkg>/<dir>`, where `<dir>` is the folder in the declaration's `path` (`src/lib/input/input.ts` → `input`). This matches the existing `./*` export map.
-- **Controlled-value rule:** a property is written only when `element[prop] !== value`, so re-renders never re-run setters (validation, rendering) for values the element already has. The cursor stays put either way, because browsers keep it when a native input gets its own value again. The T1 test counts writes so the rule is checked directly.
-- **Event listeners use the "latest handler" pattern.** One listener per event is attached on mount and calls whatever handler is current, through a ref. Swapping handlers then never adds or removes listeners, so nothing can fire twice.
-- **Tests run in Vitest browser mode with `react-dom/client` `createRoot`.** No Testing Library is added: `act()` plus direct DOM queries are enough, and they keep the dev dependencies to the four the spec approved.
+- **The runtime subpath comes first, in `react`.** `src/runtime/index.ts` re-exports `createComponent` and its types, and `package.json` gets a `./runtime` export with the same conditions as `.`. The react generated files keep importing `../runtime/create-component.js` directly, so nothing changes for react.
+- **react-charts calls the generator by path:** `node ../react/scripts/generate.ts --manifest ../charts/custom-elements.json --package @design-system/charts --out src/generated --runtime @design-system/react/runtime`. The `generate` target's inputs include `{workspaceRoot}/packages/react/scripts/generate.ts`, so a generator change regenerates the chart wrappers too.
+- **Configs are copied from `react`** (tsconfigs, vitest config, eslint config, `test/render.tsx`). They're small, and the copies keep each package self-contained, the same choice made for charts vs web-components.
+- **The "registers nothing" check** lives in `react`. A browser spec file imports only `./runtime/index.js` and checks `customElements.get('ds-input')` is undefined. Vitest browser mode runs each test file in its own iframe, so other spec files' imports don't leak into it.
 
 ## Dependency Graph
 
 ```
-T1 package setup + createComponent runtime (tested via hand-written calls)
- └─ T2 generator (node tests) + generate target + build wiring
-     └─ T3 generated wrappers across components (props, events, children, forms)
-         └─ T4 types fixture, deps check, npm script, criteria pass
+T1 react ./runtime subpath (+ registers-nothing test)
+ └─ T2 react-charts package, generate target, behaviour tests
+     └─ T3 types, deps, npm script, fresh clone, workspace
 ```
 
 ## Task List (details in tasks/todo.md)
 
-### Phase 1: Runtime + generator
-
-- [x] T1: Package setup and `createComponent` runtime
-- [x] T2: Generator, `generate` target, build wiring
+- [ ] T1: `@design-system/react/runtime` subpath
+- [ ] T2: react-charts package and chart behaviour
 
 ### Checkpoint A
 
-### Phase 2: Generated wrappers end to end
+- [ ] T3: Types, dependencies, script, full criteria pass
 
-- [x] T3: Behaviour across the generated components
-- [x] T4: Types, dependencies, npm script, full criteria pass
-
-### Checkpoint B: SPEC-react SC1–SC12, then review with you
+### Checkpoint B: SPEC-react-charts SC1–SC9, then review with you
 
 ## Risks and Mitigations
 
-| Risk                                                                                                                                                     | Impact | Mitigation                                                                                                                                                                                                                                                         |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ds-select` rebuilds its options in a MutationObserver (a microtask), so a `value` set by the parent's layout effect may arrive before the options exist | Med    | T3 tests `<Select value="b">` on first render. If it fails, the fix belongs in `ds-select` (keep a pending value until the options exist), because plain HTML has the same race. It's a web-components fix plus a story, and I'll flag it to you before making it. |
-| React 18 handling of `className` and boolean pass-through attributes on custom elements                                                                  | Low    | SC7 tests check `className` → `class` on the element. Booleans the manifest knows about are properties, so they never pass through.                                                                                                                                |
-| Type-heavy generic `createComponent` signatures slow down or confuse `tsc`                                                                               | Low    | Props are `Partial<Pick<El, K>>` plus the event handlers plus `HTMLAttributes<HTMLElement>`. These are simple mapped types, and T4's `@ts-expect-error` fixture checks they're tight.                                                                              |
-| The generator's output differs by OS (CRLF, path separators)                                                                                             | Low    | Prettier with `endOfLine: 'lf'` and POSIX path joins in emitted imports. The node test compares the bytes of two runs.                                                                                                                                             |
-| `nx sync` adds a TS reference from react to web-components                                                                                               | Low    | Run `nx sync` in T1 and commit it, the same as for the host.                                                                                                                                                                                                       |
+| Risk                                                                                                                                              | Impact | Mitigation                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| The `@design-system/react/runtime` import resolves to `src` in tests but `dist` in builds, and one of them breaks                                 | Med    | T1 adds the export with both the `@design-system/source` condition and `dist`. T2's build plus T3's fresh clone exercise both paths. |
+| Charts render in `requestAnimationFrame` and size from `ResizeObserver`, so assertions right after `render()` see nothing                         | Med    | Every chart assertion uses `vi.waitFor`, the same as the chart stories.                                                              |
+| `style={{ width: 300 }}` on a custom element: React 18 sets inline styles on custom elements normally, but the chart may read width before layout | Low    | SC5 waits for the SVG width to equal 300, the same pattern as the `Resize` story.                                                    |
+| An Nx dependency check flags `@design-system/react` (imported only by generated files)                                                            | Low    | `.nxignore` already makes Nx see `src/generated/`, which fixed the same issue in react.                                              |
 
 ## Open Questions
 
