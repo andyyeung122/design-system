@@ -1,61 +1,64 @@
-# Todo: storybook-host
+# Todo: react
 
-Source: tasks/plan.md, spec/SPEC-storybook-host.md. All commands run from the repo root.
+Source: tasks/plan.md, spec/SPEC-react.md. All commands run from the repo root.
 
-## T1: Host Storybook serving and testing all stories from both packages
+## T1: Package setup and `createComponent` runtime
 
-- Replace the generated host lib: delete `src/`, `tsconfig.lib.json`, `tsconfig.spec.json` and `tslib`, then add `.storybook/{main,preview,vitest.setup}.ts`, `vitest.config.mts` and `tsconfig.storybook.json`.
-- In `package.json`: set `implicitDependencies` and `dependsOn` both packages' `cem`, with port 4400.
-- Move each package's `.storybook/helpers.ts` to `stories/helpers.ts` and update the 9 story imports.
+- Install `react@18.3.1`, `react-dom@18.3.1`, `@types/react@^18` and `@types/react-dom@^18` as root dev dependencies.
+- Replace the placeholder lib.
+- Set up `package.json`:
+  - peer `react >=18`
+  - dependency `@design-system/web-components`
+  - drop `tslib`
+- Configure TypeScript (`jsx: react-jsx`, DOM libs) and Vitest (projects `unit` for node and `browser` for Chromium).
+- Write `src/runtime/create-component.ts` and `src/runtime/create-component.spec.tsx`, using hand-written calls for `ds-input` and `ds-dialog`.
 
-- [x] `npx nx storybook storybook-host` serves on 4400; `index.json` has 84 entries; the sidebar groups are `Components` (11) and `Charts` (3)
-- [x] The `ds-input` and `ds-bar-chart` docs pages both show attribute tables (merged manifest)
-- [x] `npx nx test storybook-host` passes with exactly 70 story tests, including on a cold Vite cache
-- [x] A broken assertion in a charts story fails `nx test storybook-host` (checked once, then reverted)
-- [x] 4401 and 4402 still work (removed in T2)
-- Files: `packages/storybook-host/**`, `packages/{web-components,charts}/stories/helpers.ts`, 9 `*.stories.ts` (import line only), both packages' `tsconfig.storybook.json`
+- [ ] Properties are written only when they change. A controlled `value` keeps up with typing and with outside state, and an unchanged re-render keeps the cursor where it was (SC6)
+- [ ] Events: one call per native event, the handler receives the native event, swapping the handler doesn't fire twice, and unmounting removes the listener (SC5, for `input`, `change`, `ds-open`, `ds-close`)
+- [ ] `ref` gives the element, and `id`, `className`, `aria-*` and `data-*` pass through to it (SC7, SC8 part)
+- [ ] `npx nx test react` passes
+- Files: `packages/react/{package.json,tsconfig*.json,vitest.config.mts,src/runtime/*}`, root `package.json`
 - Scope: M
 
-## T2: Remove the package Storybooks and their scripts
+## T2: Generator, `generate` target, build wiring
 
-- Delete `packages/{web-components,charts}/.storybook/`, and remove the `storybook` Vitest project from their `vitest.config.mts` (keeping `unit`).
-- Remove their `storybook` / `build-storybook` / `test-storybook` target overrides.
-- In the root `package.json`: remove `storybook:wc` and `storybook:charts`, and add `"storybook": "nx storybook storybook-host"`.
+- Write `scripts/generate.ts` with a pure `render()`, a CLI `main()` and Prettier formatting.
+- Add a fixture manifest to `scripts/generate.spec.ts`.
+- Add the Nx target `generate` (depends on `web-components:cem`; cached; outputs `src/generated`), and make `build`, `typecheck`, `lint` and `test` depend on it.
+- Git-ignore `packages/*/src/generated/`.
 
-- [x] SC5: `nx show project web-components` and `nx show project charts` list no Storybook targets, and their `test` targets pass (unit only)
-- [x] A type error in a story still fails `nx typecheck charts` (checked once, then reverted)
-- [x] `npm run storybook` serves on 4400
-- Files: both packages' `.storybook/` (deleted), `vitest.config.mts`, `package.json`, `tsconfig.storybook.json`; root `package.json`
-- Scope: S
+- [ ] Fixture: only public, writable, non-static fields become props (including inherited ones, excluding read-only, static and `#private`), and `ds-tab-change` → `onDsTabChange`
+- [ ] SC1: 14 files plus `index.ts`; a second run gives identical bytes; a tag removed from the fixture has its stale file deleted
+- [ ] SC2: a missing manifest, or one with no custom elements, exits non-zero with a clear message
+- [ ] SC3: `npx nx build react --skip-nx-cache` shows `web-components:cem` → `react:generate` → `react:build`, and `dist/` has `.js` and `.d.ts` files
+- Files: `packages/react/scripts/*`, `packages/react/package.json`, `packages/react/src/index.ts`, `.gitignore`
+- Scope: M
 
 ## Checkpoint A
 
-- [x] `npx nx run-many -t build test lint typecheck` exits 0
-- [x] Commit
+- [ ] `npx nx run-many -t build test lint typecheck -p react` exits 0
+- [ ] Commit
 
-## T3: Update the shipped specs and README; full criteria pass
+## T3: Behaviour across the generated components
 
-- [x] SPEC-web-components and SPEC-charts: replace the port 4401/4402 and story-test references with a pointer to the host
-- [x] README: the Storybook section now says `npm run storybook` → 4400
-- [x] SC6: a clean clone runs `npx nx build-storybook storybook-host` successfully
-- [x] SC7: `implicitDependencies` are listed; touching a charts story makes `storybook-host` affected; `nx release --dry-run` is skipped at your request, and the host is already excluded in `nx.json`
-- Files: `spec/SPEC-web-components.md`, `spec/SPEC-charts.md`, `README.md`
+- [ ] SC4: `Table` columns and rows render cells; `Checkbox` `checked` toggles both ways; `<Select value="b">` selects b on first render (see the plan's risk if it doesn't)
+- [ ] SC5: `onDsTabChange` on `Tabs` receives `detail.index`
+- [ ] SC7: `<Button>Save</Button>` renders its text; `Select` with `Option` children works; React `onClick` fires
+- [ ] SC8: `<Input name="email">` inside a `<form>` appears in `FormData`, and `form.reset()` restores it
+- Files: `packages/react/src/wrappers.spec.tsx`
+- Scope: S
+
+## T4: Types, dependencies, npm script, full criteria pass
+
+- [ ] SC9: `src/types.spec.tsx` has `@ts-expect-error` for an unknown prop, a wrong prop type and a wrong handler type; removing one makes `typecheck` fail (checked once, then reverted)
+- [ ] SC10: `src/deps.spec.ts` checks the peer and dependency sets, and that `dist/` imports only `react`, `react/jsx-runtime` and `@design-system/web-components/*`
+- [ ] The root script `generate:react` runs `nx run react:generate`
+- [ ] SC11: a fresh clone runs `npm ci && npx nx test react` with no manual step
+- [ ] SC12: `npx nx run-many -t build test lint typecheck` is green for the workspace
+- Files: `src/types.spec.tsx`, `src/deps.spec.ts`, root `package.json`
 - Scope: S
 
 ## Checkpoint B
 
-- [x] Every SPEC-storybook-host criterion is ticked with its proof
-- [x] Commit, then review with you before writing SPEC-react.md
-
-### Evidence (2026-11-23)
-
-| SC  | Proof                                                                                                                                                                                    |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `npm run storybook` → 4400; sidebar groups Components (11), Charts (3)                                                                                                                   |
-| 2   | `index.json`: 84 entries (dev and clean-clone static build)                                                                                                                              |
-| 3   | Playwright: `components-input--docs` and `charts-bar-chart--docs` both render arg tables from the merged manifest                                                                        |
-| 4   | `nx test storybook-host`: 70/70, also cold cache; a broken pie assertion → 1 failed                                                                                                      |
-| 5   | `nx show project web-components/charts`: no storybook targets; `.storybook/` deleted; `storybook:wc`/`storybook:charts` removed; unit tests 18 + 7 pass                                  |
-| 6   | Fresh clone + `npm ci` → `nx build-storybook storybook-host` runs both `cem` first, succeeds                                                                                             |
-| 7   | `implicitDependencies` [web-components, charts]; touching a charts story → affected `charts, storybook-host`; host excluded from release in `nx.json` (dry run skipped per your request) |
-| 8   | `npx nx run-many -t build test lint typecheck`: 6 projects green                                                                                                                         |
+- [ ] Every SPEC-react criterion is ticked with its proof
+- [ ] Commit, then review with you before writing SPEC-react-charts.md
