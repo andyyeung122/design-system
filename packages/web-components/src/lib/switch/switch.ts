@@ -3,7 +3,7 @@ import { define } from '../shared/define.js';
 
 const template = document.createElement('template');
 // A native checkbox with role="switch" exposes on/off through its checked state.
-template.innerHTML = `<input part="input" id="control" type="checkbox" role="switch"><label part="label" for="control"></label>`;
+template.innerHTML = `<input part="input" id="control" type="checkbox" role="switch" class="switch"><label part="label" for="control" class="check-label"></label>`;
 
 /**
  * An on/off switch that takes part in native forms. Same API as ds-checkbox.

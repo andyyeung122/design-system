@@ -2,14 +2,7 @@ import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
 const template = document.createElement('template');
-template.innerHTML = `<style>
-  :host { position: relative; display: inline-block; }
-  [part='tooltip'] {
-    position: absolute; top: 100%; left: 0; margin-top: 4px; padding: 2px 6px;
-    background: #222; color: #fff; font-size: 0.85em; white-space: nowrap; z-index: 1;
-  }
-  [part='tooltip'][hidden] { display: none; }
-</style><slot></slot><div part="tooltip" hidden><slot name="tip"></slot></div>`;
+template.innerHTML = `<slot></slot><div part="tooltip" class="tooltip" hidden><slot name="tip"></slot></div>`;
 
 let nextId = 0;
 

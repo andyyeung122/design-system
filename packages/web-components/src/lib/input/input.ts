@@ -2,7 +2,7 @@ import { define } from '../shared/define.js';
 import { DsTextField } from '../shared/text-field.js';
 
 const template = document.createElement('template');
-template.innerHTML = `<label part="label" for="control"></label><input part="input" id="control">`;
+template.innerHTML = `<label part="label" for="control" class="field-label"></label><input part="input" id="control" class="field-control h-control">`;
 
 const TYPES = [
   'text',

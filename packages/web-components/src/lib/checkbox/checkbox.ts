@@ -2,7 +2,7 @@ import { define } from '../shared/define.js';
 import { DsFormControl } from '../shared/form-control.js';
 
 const template = document.createElement('template');
-template.innerHTML = `<input part="input" id="control" type="checkbox"><label part="label" for="control"></label>`;
+template.innerHTML = `<input part="input" id="control" type="checkbox" class="check"><label part="label" for="control" class="check-label"></label>`;
 
 /**
  * A checkbox that takes part in native forms. Submits `value` (default "on") only while checked.

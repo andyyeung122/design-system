@@ -2,7 +2,7 @@ import { define } from '../shared/define.js';
 import { DsTextField } from '../shared/text-field.js';
 
 const template = document.createElement('template');
-template.innerHTML = `<label part="label" for="control"></label><textarea part="textarea" id="control"></textarea>`;
+template.innerHTML = `<label part="label" for="control" class="field-label"></label><textarea part="textarea" id="control" class="field-control min-h-[4.5rem] resize-y py-1.5"></textarea>`;
 
 /**
  * A multi-line text field that takes part in native forms.

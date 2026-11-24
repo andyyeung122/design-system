@@ -45,7 +45,7 @@ export class DsOption extends HTMLElement {
 
 const template = document.createElement('template');
 // No <slot>: ds-option children are never rendered, only mirrored into the native select.
-template.innerHTML = `<label part="label" for="control"></label><select part="select" id="control"></select>`;
+template.innerHTML = `<label part="label" for="control" class="field-label"></label><select part="select" id="control" class="field-control select h-control"></select>`;
 
 /**
  * A dropdown that takes part in native forms. Options come from ds-option children and

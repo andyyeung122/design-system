@@ -39,33 +39,19 @@ export interface ChartClickDetail {
   key: string;
 }
 
-// Tableau 10 subset: each has >= 3:1 contrast against white.
-const PALETTE = [
-  '#4e79a7',
-  '#e15759',
-  '#59a14f',
-  '#b07aa1',
-  '#9c755f',
-  '#f28e2b',
-  '#76b7b2',
-  '#ff9da7',
+// Series order: the region accent first, a neutral second (so it never collides with the
+// accent), then the binder colours. Each passes 3:1 against the surface (tokens contrast check).
+const SERIES = [
+  'accent',
+  'ink-muted',
+  'binder-green',
+  'binder-amber',
+  'binder-red',
+  'binder-blue',
 ];
 
 const template = document.createElement('template');
-template.innerHTML = `<style>
-  :host { display: block; position: relative; font: 12px sans-serif; }
-  svg { display: block; overflow: visible; }
-  [part='empty'] { display: flex; align-items: center; justify-content: center; color: inherit; }
-  [part='legend'] { display: flex; flex-wrap: wrap; gap: var(--ds-space, 0.5rem); margin: 0; padding: 0; list-style: none; }
-  [part='legend'] li { display: flex; align-items: center; gap: 0.25em; }
-  .swatch { width: 0.8em; height: 0.8em; border-radius: 2px; }
-  [part='tooltip'] {
-    position: absolute; pointer-events: none; padding: 2px 6px;
-    background: #222; color: #fff; white-space: nowrap; z-index: 1;
-  }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  [hidden] { display: none !important; }
-</style><ul part="legend" hidden></ul><svg part="svg" role="img"></svg><div part="empty" hidden>No data</div><div part="tooltip" aria-hidden="true" hidden></div><table part="table" class="sr-only"><caption></caption><thead><tr></tr></thead><tbody></tbody></table>`;
+template.innerHTML = `<ul part="legend" hidden></ul><svg part="svg" role="img"></svg><div part="empty" hidden>No data</div><div part="tooltip" aria-hidden="true" hidden></div><table part="table" class="sr-only"><caption></caption><thead><tr></tr></thead><tbody></tbody></table>`;
 
 /**
  * Base for all charts: data, label, height, resize, frame-batched rendering, empty state,
@@ -167,8 +153,8 @@ export abstract class DsChart extends HTMLElement {
   }
 
   protected color(i: number): string {
-    const n = i % PALETTE.length;
-    return `var(--ds-chart-color-${n + 1}, ${PALETTE[n]})`;
+    const n = i % SERIES.length;
+    return `var(--ds-chart-color-${n + 1}, rgb(var(--_color-${SERIES[n]})))`;
   }
 
   /** Wire hover tooltip and `ds-chart-click` onto marks, identically for every chart. */

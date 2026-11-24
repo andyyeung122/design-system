@@ -88,8 +88,7 @@ export class DsPieChart extends DsChart {
       .data(layout)
       .join('path')
       .attr('d', (a) => shape(a))
-      .attr('fill', (a) => color(a.data.index))
-      .attr('stroke', '#fff');
+      .attr('fill', (a) => color(a.data.index));
     this.interactive(arcs, (a) => ({
       datum: a.data.datum,
       index: a.data.index,

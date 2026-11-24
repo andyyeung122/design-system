@@ -46,39 +46,50 @@ Source: tasks/plan.md, spec/SPEC-design-tokens.md. All commands run from the rep
 
 ## T3: Form controls
 
-- [ ] `ds-input`, `ds-textarea`, `ds-select`/`ds-option`, `ds-checkbox`, `ds-switch`, `ds-radio-group`/`ds-radio` restyled; each state (hover, focus-visible, disabled, invalid, checked) has its own look
-- [ ] The radio-group inline `<style>` moves to the shared sheet
-- [ ] Their stories pass axe in both themes; existing tests unchanged
+- [x] `ds-input`, `ds-textarea`, `ds-select`/`ds-option`, `ds-checkbox`, `ds-switch`, `ds-radio-group`/`ds-radio` restyled; each state (hover, focus-visible, disabled, invalid, checked) has its own look
+- [x] The radio-group inline `<style>` moves to the shared sheet
+- [x] Their stories pass axe in both themes; existing tests unchanged
 - Files: `packages/web-components/src/lib/{input,textarea,select,checkbox,switch,radio-group,shared}/*`, `src/styles.css`
 - Scope: M
 
 ## T4: Tabs, table, dialog, tooltip
 
-- [ ] Tabs as divider ears (active ear raised, accent top edge, joins the panel)
-- [ ] Table: sunken uppercase header band, 40px rows, tabular figures, new `align="end"` on `ds-table-column`
-- [ ] Dialog panel and backdrop; inverted tooltip
-- [ ] The table and tooltip inline styles move to the shared sheet; SC2: no colour literal or inline `<style>` left in any component file (grep)
-- [ ] Their stories pass axe in both themes; existing tests unchanged
+- [x] Tabs as divider ears (active ear raised, accent top edge, joins the panel)
+- [x] Table: sunken uppercase header band, 40px rows, tabular figures, new optional `align: 'end'` on `DsTableColumn`
+- [x] Dialog panel and backdrop; inverted tooltip
+- [x] The table and tooltip inline styles move to the shared sheet; SC2: no colour literal or inline `<style>` left in any component file (grep)
+- [x] Their stories pass axe in both themes; existing tests unchanged
 - Files: `packages/web-components/src/lib/{tabs,table,dialog,tooltip}/*`, `src/styles.css`
 - Scope: M
 
 ## T5: Charts
 
-- [ ] Same pipeline in `packages/charts` (`tailwind.config.cjs`, `src/styles.css`, `styles` target)
-- [ ] Axes, gridlines and tooltip from tokens; series in the fixed binder order starting from `--ds-accent`; tabular figures
-- [ ] SC4 for charts: `--ds-accent` on a wrapper changes the first series only inside it
-- [ ] Chart stories pass axe in both themes; existing chart tests unchanged
+- [x] Same pipeline in `packages/charts` (`tailwind.config.cjs`, `src/styles.css`, `styles` target)
+- [x] Axes, gridlines and tooltip from tokens; series in the fixed binder order starting from `--ds-accent`; tabular figures
+- [x] SC4 for charts: `--ds-accent` on a wrapper changes the first series only inside it
+- [x] Chart stories pass axe in both themes; existing chart tests unchanged
 - Files: `packages/charts/**`
 - Scope: M
 
 ## Checkpoint B
 
-- [ ] `npm run build && npm test && npm run lint` green
-- [ ] Commit
+- [x] `npm run build && npm test && npm run lint` green
+- [x] Commit
+
+### Evidence, T3–Checkpoint B (2026-11-24)
+
+| Item         | Proof                                                                                                                                                                                                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T3           | Form controls restyled. `theme.browser.spec.ts` adds a `:user-invalid` test (not red until the user leaves the field invalid). Probe: `:invalid` instead → 2 failed, reverted (`cmp`). A Preflight-style border reset was needed: Tailwind's `border` sets the width only                                             |
+| T4           | Tabs as divider ears, table, dialog with a new `scrim` token, inverted tooltip. `align: 'end'` on `DsTableColumn` (an object field, not an element attribute: spec corrected). Probe: align branch removed → 2 failed, reverted                                                                                       |
+| SC2          | `grep` finds no colour literal or `<style>` in any web-components or charts component file                                                                                                                                                                                                                            |
+| T5           | Charts on the same pipeline; series = accent, neutral, green, amber, red, blue; `--ds-chart-color-N` still overrides. `charts/src/theme.browser.spec.ts` (3 tests × 2 themes): rendered fills (so `var()` in SVG fill attributes works), `data-accent` scoped, slice stroke. Probe: series 1 red → 4 failed, reverted |
+| Checkpoint B | `nx run-many -t build lint typecheck` exit 0 (8 projects); `nx run-many -t test --parallel=1` exit 0: tokens 11, web-components 30, charts 13, host stories 142, react 24, react-charts 8, storybook-react 24, ngx 34. Screenshots of controls, data components and charts reviewed in both themes                    |
+| Note         | Browser suites run one at a time (`--parallel=1`): four Chromium runs at once timed out connecting                                                                                                                                                                                                                    |
 
 ## T6: React side, example screen
 
-- [ ] SC8: regenerated wrappers carry `variant` and `align`; both props tables show them
+- [ ] SC8: regenerated wrappers carry `variant`, both props tables show it; `align` type-checks through `DsTableColumn`
 - [ ] storybook-react: theme toggle, `tokens.css`, dark Vitest instance; its stories pass in both themes
 - [ ] SC9: host story `Examples/Purchase orders` built from the components and the preset (rail, filters, tabs, table, alert, spend chart), screenshots at 1440×900 in both themes compared with `.impeccable/mocks/decision/assigned.html`
 - Files: `packages/storybook-react/**`, `packages/storybook-host/{src or stories}/examples/*`

@@ -3,6 +3,8 @@ import hostCss from '@design-system/tokens/host.css?raw';
 import tokensCss from '@design-system/tokens/tokens.css?raw';
 import { afterEach, describe, expect, it } from 'vitest';
 import './lib/button/button.js';
+import './lib/input/input.js';
+import './lib/table/table.js';
 
 const osDark = matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -96,5 +98,46 @@ describe('with tokens.css', () => {
     expect(getComputedStyle(inner).outlineColor).toBe(
       builtIn('color-binder-red')[theme],
     );
+  });
+});
+
+describe('field states', () => {
+  it('marks a field invalid only after the user leaves it invalid', async () => {
+    const theme = osDark ? 1 : 0;
+    const view = mount(
+      '<ds-input label="Email" type="email" required></ds-input><ds-button>Next</ds-button>',
+    );
+    const input = view
+      .querySelector('ds-input')
+      ?.shadowRoot?.querySelector('input') as HTMLInputElement;
+    const bad = builtIn('color-bad')[theme];
+    // Required and empty, but untouched: not drawn as invalid yet.
+    expect(getComputedStyle(input).borderTopColor).not.toBe(bad);
+    const { userEvent } = await import('vitest/browser');
+    await userEvent.type(input, 'x');
+    await userEvent.keyboard('{Tab}');
+    // The border colour transitions; wait for it to settle.
+    await expect.poll(() => getComputedStyle(input).borderTopColor).toBe(bad);
+    expect(getComputedStyle(input).boxShadow).toContain(bad);
+  });
+});
+
+describe('table', () => {
+  it('aligns a column to the end when it asks to', () => {
+    const view = mount('<ds-table></ds-table>');
+    const table = view.querySelector(
+      'ds-table',
+    ) as HTMLElementTagNameMap['ds-table'];
+    table.columns = [
+      { key: 'id', header: 'Order' },
+      { key: 'amount', header: 'Amount', align: 'end' },
+    ];
+    table.rows = [{ id: 'PO-1', amount: '42,800.00' }];
+    const [th0, th1] = table.shadowRoot?.querySelectorAll('th') ?? [];
+    const [td0, td1] = table.shadowRoot?.querySelectorAll('td') ?? [];
+    expect(getComputedStyle(th0).textAlign).toBe('start');
+    expect(getComputedStyle(td0).textAlign).toBe('start');
+    expect(getComputedStyle(th1).textAlign).toBe('end');
+    expect(getComputedStyle(td1).textAlign).toBe('end');
   });
 });

@@ -33,6 +33,8 @@ export const colors = {
   'warn-soft': ['#fbf0d9', '#33280f'],
   bad: ['#b3261e', '#ff8a80'],
   'bad-soft': ['#fbe3e1', '#3a1a18'],
+  // Dims the page behind a modal; used with alpha.
+  scrim: ['#16191d', '#000000'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type ColorName = keyof typeof colors;

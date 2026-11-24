@@ -41,11 +41,11 @@ Give every component and chart one deliberate look, built with Tailwind CSS v3 a
    - **input, textarea, select:** 34px boxes, hairline border, accent border and focus ring on focus, `bad` border plus `aria-invalid` when invalid after interaction.
    - **checkbox, switch, radio:** accent-filled when on; the switch track shows its state by position and fill, never colour alone.
    - **tabs:** divider ears. Inactive ears are sunken grey; the active ear is surface-white, raised, with a 3px accent top edge, and joins the panel below.
-   - **table:** uppercase 10.5px headers on a sunken band, 40px rows, `line-soft` row rules, tabular figures, numeric columns right-aligned (`align="end"` on `ds-table-column`, new).
+   - **table:** uppercase `xs` headers on a sunken band, 40px rows, `line-soft` row rules, tabular figures, numeric columns end-aligned with a new optional `align: 'end'` field on the `DsTableColumn` object. (Columns are objects set through the `columns` property, not elements; corrected 2026-11-24 during T4.)
    - **dialog:** surface panel, 4px radius, one shadow, ink-tinted backdrop.
    - **tooltip:** inverted (ink ground, surface text), 12px.
    - **charts:** axes and gridlines in `line`/`ink-muted`; series take binder colours in a fixed order, starting from `--ds-accent`; the pie/donut uses the same order; values use tabular figures.
-6. **New attributes are additive.** `variant` on button and `align` on table column are the only API changes. They go into the manifest, so the React wrappers and props tables pick them up through the existing generator.
+6. **New attributes are additive.** `variant` on button and the optional `align` field of `DsTableColumn` are the only API changes. `variant` goes into the manifest, so the React wrappers and props tables pick it up through the existing generator; `align` reaches React through the exported `DsTableColumn` type.
 7. **Storybook shows both themes.** Each Storybook gets a toolbar toggle (Light / Dark / OS) that sets `data-theme` on the preview `<html>`, loads `tokens.css` and Archivo. The host gains one story, `Examples/Purchase orders`, that composes the components into the chosen screen.
 8. **Contrast is enforced.** The token build checks each text/background pair it is meant for (ink on surface, on-accent on accent, each status on its soft background, ink-muted on surface) for 4.5:1 in both themes, and fails the build if one misses. The amber binder colour is fill-only (it fails as text on white); it gets `on-binder-amber` = ink.
 9. **New dev dependencies (covered by this approval):** `tailwindcss@3.4.19` (root devDependency). Nothing else.
@@ -104,7 +104,7 @@ packages/charts/            # same three files
 5. Every story passes axe in light and dark.
 6. The token build fails when a required pair is under 4.5:1.
 7. All existing tests pass unchanged; `npm run build && npm test && npm run lint` is green; web-components `dist` imports nothing outside itself.
-8. `button[variant]` and `ds-table-column[align]` appear in `custom-elements.json`, the React wrappers and both props tables.
+8. `button[variant]` appears in `custom-elements.json`, the React wrappers and both props tables; `DsTableColumn.align` type-checks in the React wrapper.
 9. Storybook has the Light / Dark / OS toggle in both Storybooks and the `Examples/Purchase orders` story.
 10. `DESIGN.md` describes the shipped system, and the finish review's material fixes are done.
 

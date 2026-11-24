@@ -4,15 +4,10 @@ import { attach } from '../shared/shadow.js';
 
 const groupTemplate = document.createElement('template');
 // The hidden native input carries value + `required` so validity comes from the browser.
-groupTemplate.innerHTML = `<span part="label" aria-hidden="true"></span><slot></slot><input id="control" hidden tabindex="-1" aria-hidden="true">`;
+groupTemplate.innerHTML = `<span part="label" class="field-label" aria-hidden="true"></span><slot></slot><input id="control" hidden tabindex="-1" aria-hidden="true">`;
 
 const radioTemplate = document.createElement('template');
-radioTemplate.innerHTML = `<style>
-  :host { display: flex; gap: 0.25em; cursor: pointer; }
-  :host([aria-disabled='true']) { cursor: default; opacity: 0.6; }
-  [part='control']::before { content: '\\25CB'; }
-  :host([aria-checked='true']) [part='control']::before { content: '\\25CF'; }
-</style><span part="control" aria-hidden="true"></span><slot></slot>`;
+radioTemplate.innerHTML = `<span part="control" class="radio-dot" aria-hidden="true"></span><slot></slot>`;
 
 /**
  * One option in a ds-radio-group. Its group owns selection, focus and form value.

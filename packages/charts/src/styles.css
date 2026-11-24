@@ -1,0 +1,70 @@
+/*
+ * The shared shadow stylesheet for charts. Colours only ever come from token utilities or `--_*`.
+ * D3 axes draw with `currentColor`, so each axis just sets `color`.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+  :host {
+    @apply relative block text-xs tabular-nums;
+    font-family: var(--_font-sans);
+    color: rgb(var(--_color-ink));
+  }
+  [hidden] {
+    display: none !important;
+  }
+  :focus-visible {
+    outline: var(--ds-focus-ring, 2px solid rgb(var(--_color-accent)));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  [part='svg'] {
+    @apply block overflow-visible;
+  }
+  /* Axes: muted figures on a strong baseline, hairline ticks. */
+  [part='x-axis'],
+  [part='y-axis'] {
+    @apply text-ink-muted;
+    font: inherit;
+  }
+  [part='x-axis'] .domain,
+  [part='y-axis'] .domain {
+    stroke: rgb(var(--_color-line-strong));
+  }
+  [part='x-axis'] .tick line,
+  [part='y-axis'] .tick line {
+    stroke: rgb(var(--_color-line));
+  }
+  [part='empty'] {
+    @apply flex h-full min-h-24 items-center justify-center text-sm text-ink-muted;
+  }
+  /* Legend: each colour always sits next to its series name. */
+  [part='legend'] {
+    @apply m-0 mb-2 flex list-none flex-wrap gap-y-1 p-0 text-sm;
+    column-gap: var(--ds-space, 1rem);
+  }
+  [part='legend'] li {
+    @apply flex items-center gap-1.5;
+  }
+  .swatch {
+    @apply h-2.5 w-2.5 rounded-sm;
+  }
+  [part='tooltip'] {
+    @apply pointer-events-none absolute z-10 whitespace-nowrap rounded-sm bg-ink px-2 py-1 text-xs font-medium text-surface shadow-overlay;
+  }
+  /* Pie and donut slices are parted by the surface colour, so they read on either theme. */
+  [part='slices'] path {
+    stroke: rgb(var(--_color-surface));
+    stroke-width: 1.5px;
+  }
+}

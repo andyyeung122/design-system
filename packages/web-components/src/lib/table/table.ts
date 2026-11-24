@@ -6,15 +6,14 @@ export interface DsTableColumn {
   key: string;
   /** Column header text. */
   header: string;
+  /** Cell alignment. Use `end` for numbers so their digits line up. Default `start`. */
+  align?: 'start' | 'end';
 }
 
 export type DsTableRow = Record<string, unknown>;
 
 const template = document.createElement('template');
-template.innerHTML = `<style>
-  table { border-collapse: collapse; }
-  th, td { text-align: left; padding: 0.25em 0.5em; border-bottom: 1px solid #ccc; }
-</style><table part="table"><caption part="caption" hidden></caption><thead part="head"><tr></tr></thead><tbody part="body"></tbody></table>`;
+template.innerHTML = `<table part="table" class="table"><caption part="caption" hidden></caption><thead part="head"><tr></tr></thead><tbody part="body"></tbody></table>`;
 
 /**
  * A display-only data table. Set `columns` and `rows` as properties; every cell renders as text.
@@ -92,6 +91,7 @@ export class DsTable extends HTMLElement {
         const th = document.createElement('th');
         th.scope = 'col';
         th.textContent = c.header;
+        if (c.align === 'end') th.classList.add('text-end');
         return th;
       }),
     );
@@ -102,6 +102,7 @@ export class DsTable extends HTMLElement {
           const td = document.createElement('td');
           // textContent, never innerHTML: row data is untrusted.
           td.textContent = row[c.key] == null ? '' : String(row[c.key]);
+          if (c.align === 'end') td.classList.add('text-end');
           tr.append(td);
         }
         return tr;

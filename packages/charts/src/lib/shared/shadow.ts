@@ -1,19 +1,11 @@
-/** Shared look for every component: a focus ring and spacing, overridable via `--ds-*`. */
+import { css } from '../../generated/styles.js';
+
+/**
+ * The one stylesheet every chart adopts: token defaults (`--_*`, overridable with `--ds-*`)
+ * plus the Tailwind build of src/styles.css.
+ */
 export const baseStyles = new CSSStyleSheet();
-baseStyles.replaceSync(`
-  :host {
-    --ds-space: 0.5rem;
-    --ds-focus-ring: 2px solid #2563eb;
-  }
-  :host(:focus-visible),
-  :focus-visible {
-    outline: var(--ds-focus-ring);
-    outline-offset: 2px;
-  }
-  label, [part='label'] {
-    margin-inline-end: var(--ds-space);
-  }
-`);
+baseStyles.replaceSync(css);
 
 /** Attach an open shadow root with the shared styles and the component's template. */
 export function attach(

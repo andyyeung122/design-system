@@ -2,7 +2,7 @@ import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
 const template = document.createElement('template');
-template.innerHTML = `<dialog part="dialog"><slot></slot></dialog>`;
+template.innerHTML = `<dialog part="dialog" class="dialog"><slot></slot></dialog>`;
 
 /**
  * A modal dialog built on native `<dialog>`. Esc closes it and focus returns to

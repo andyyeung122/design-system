@@ -22,7 +22,7 @@ export class DsTabPanel extends HTMLElement {
 const template = document.createElement('template');
 // ARIA id references can't cross shadow DOM, so the tabs and the single tabpanel wrapper
 // both live here; manual slot assignment puts only the active ds-tab-panel in the wrapper.
-template.innerHTML = `<div part="tablist" role="tablist"></div><div part="panel" role="tabpanel" id="panel" tabindex="0"><slot></slot></div>`;
+template.innerHTML = `<div part="tablist" role="tablist" class="tablist"></div><div part="panel" role="tabpanel" id="panel" tabindex="0" class="tabpanel"><slot></slot></div>`;
 
 /**
  * Tabs built from ds-tab-panel children. Arrow keys, Home and End move between tabs and
@@ -107,6 +107,7 @@ export class DsTabs extends HTMLElement {
         tab.type = 'button';
         tab.id = `tab-${i}`;
         tab.part.add('tab');
+        tab.className = 'tab';
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-selected', String(i === active));
         tab.setAttribute('aria-controls', 'panel');
