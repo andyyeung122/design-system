@@ -33,6 +33,9 @@ export const colors = {
   'warn-soft': ['#fbf0d9', '#33280f'],
   bad: ['#b3261e', '#ff8a80'],
   'bad-soft': ['#fbe3e1', '#3a1a18'],
+  // App shell: the navigation rail stays dark in both themes.
+  rail: ['#16191d', '#0b0d10'],
+  'on-rail': ['#c9ced4', '#a3abb5'],
   // Dims the page behind a modal; used with alpha.
   scrim: ['#16191d', '#000000'],
 } as const satisfies Record<string, readonly [string, string]>;
@@ -78,6 +81,7 @@ export const contrastPairs: ReadonlyArray<
   ['ink-muted', 'ground', 4.5],
   ['ink-muted', 'surface-sunken', 4.5],
   ['surface', 'ink', 4.5], // tooltip: inverted
+  ['on-rail', 'rail', 4.5],
   ['on-accent', 'accent', 4.5],
   ['accent', 'surface', 3], // edges, rings and fills only: never text, so any binder can be the accent
   ['line-strong', 'surface', 3],

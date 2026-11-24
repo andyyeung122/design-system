@@ -7,7 +7,8 @@
     "@design-system/charts": "0.0.1",
     "@design-system/react": "0.0.1",
     "@design-system/react-charts": "0.0.1",
-    "@design-system/web-components": "0.0.1"
+    "@design-system/web-components": "0.0.1",
+    "@design-system/tokens": "0.0.1"
   },
   "nx": {
     "name": "storybook-react",

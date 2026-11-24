@@ -13,11 +13,12 @@ export interface DsTableColumn {
 export type DsTableRow = Record<string, unknown>;
 
 const template = document.createElement('template');
-template.innerHTML = `<table part="table" class="table"><caption part="caption" hidden></caption><thead part="head"><tr></tr></thead><tbody part="body"></tbody></table>`;
+template.innerHTML = `<div part="scroller" class="scroller"><table part="table" class="table"><caption part="caption" hidden></caption><thead part="head"><tr></tr></thead><tbody part="body"></tbody></table></div>`;
 
 /**
  * A display-only data table. Set `columns` and `rows` as properties; every cell renders as text.
  * @tag ds-table
+ * @csspart scroller - Scrolls the table sideways when it is wider than the element.
  * @csspart table - The native table.
  * @csspart caption - The caption (shown when `caption` is set).
  * @csspart head - The thead.
@@ -32,6 +33,10 @@ export class DsTable extends HTMLElement {
   #caption: HTMLTableCaptionElement;
   #headRow: HTMLTableRowElement;
   #body: HTMLTableSectionElement;
+  #scroller: HTMLElement;
+  // A table wider than its box scrolls; only then is the scroller a focusable region,
+  // so keyboard users can scroll it (WCAG 2.1.1) without an extra tab stop otherwise.
+  #resize = new ResizeObserver(() => this.#updateScroller());
 
   constructor() {
     super();
@@ -39,9 +44,12 @@ export class DsTable extends HTMLElement {
     this.#caption = root.querySelector('caption') as HTMLTableCaptionElement;
     this.#headRow = root.querySelector('thead tr') as HTMLTableRowElement;
     this.#body = root.querySelector('tbody') as HTMLTableSectionElement;
+    this.#scroller = root.querySelector('[part="scroller"]') as HTMLElement;
   }
 
   connectedCallback(): void {
+    this.#resize.observe(this.#scroller);
+    this.#resize.observe(this.#scroller.firstElementChild as Element);
     // A framework may set these before the element is defined; that own property
     // would shadow the setter, so re-apply it through the setter.
     for (const prop of ['columns', 'rows'] as const) {
@@ -78,6 +86,23 @@ export class DsTable extends HTMLElement {
   }
   set caption(value: string) {
     this.setAttribute('caption', value);
+  }
+
+  disconnectedCallback(): void {
+    this.#resize.disconnect();
+  }
+
+  #updateScroller(): void {
+    const s = this.#scroller;
+    if (s.scrollWidth > s.clientWidth) {
+      s.tabIndex = 0;
+      s.setAttribute('role', 'region');
+      s.setAttribute('aria-label', this.caption || 'Table');
+    } else {
+      s.removeAttribute('tabindex');
+      s.removeAttribute('role');
+      s.removeAttribute('aria-label');
+    }
   }
 
   attributeChangedCallback(): void {

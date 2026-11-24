@@ -140,4 +140,25 @@ describe('table', () => {
     expect(getComputedStyle(th1).textAlign).toBe('end');
     expect(getComputedStyle(td1).textAlign).toBe('end');
   });
+
+  it('makes the scroller a focusable region only while the table overflows', async () => {
+    const view = mount(
+      '<ds-table caption="Orders" style="width: 600px"></ds-table>',
+    );
+    const table = view.querySelector(
+      'ds-table',
+    ) as HTMLElementTagNameMap['ds-table'];
+    table.columns = [{ key: 'a', header: 'Supplier' }];
+    table.rows = [{ a: 'Halden Steel AB' }];
+    const scroller = table.shadowRoot?.querySelector(
+      '[part="scroller"]',
+    ) as HTMLElement;
+    await expect.poll(() => scroller.hasAttribute('tabindex')).toBe(false);
+    table.style.width = '60px';
+    await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+    expect(scroller.getAttribute('role')).toBe('region');
+    expect(scroller.getAttribute('aria-label')).toBe('Orders');
+    table.style.width = '600px';
+    await expect.poll(() => scroller.hasAttribute('tabindex')).toBe(false);
+  });
 });

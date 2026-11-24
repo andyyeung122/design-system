@@ -93,10 +93,10 @@
     @apply border-accent;
     box-shadow: 0 0 0 1px rgb(var(--_color-accent));
   }
-  /* Invalid only after the user has interacted; drawn as a red spine, not just a colour. */
+  /* Invalid only after the user has interacted: a red ring, the counterpart of the accent focus ring. */
   .field-control:user-invalid {
     @apply border-bad;
-    box-shadow: inset 3px 0 0 rgb(var(--_color-bad));
+    box-shadow: 0 0 0 1px rgb(var(--_color-bad));
   }
   .field-control:disabled {
     @apply cursor-not-allowed border-dashed bg-surface-sunken text-ink-muted;
@@ -212,7 +212,13 @@
 
   /* Table: a white label window, sunken header band, 40px rows, figures that line up. */
   :host(ds-table) {
-    @apply block overflow-x-auto rounded-md border border-line bg-surface;
+    @apply block overflow-hidden rounded-md border border-line bg-surface;
+  }
+  .scroller {
+    @apply overflow-x-auto;
+  }
+  .scroller:focus-visible {
+    outline-offset: -2px;
   }
   .table {
     @apply w-full border-collapse text-sm tabular-nums;

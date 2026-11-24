@@ -33,7 +33,17 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: 'chromium' }],
+            // Every story (and its axe check) runs once per OS theme.
+            instances: [
+              { browser: 'chromium', name: 'light' },
+              {
+                browser: 'chromium',
+                name: 'dark',
+                provider: playwright({
+                  contextOptions: { colorScheme: 'dark' },
+                }),
+              },
+            ],
           },
           setupFiles: ['./.storybook/vitest.setup.ts'],
         },

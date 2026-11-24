@@ -89,9 +89,9 @@ Source: tasks/plan.md, spec/SPEC-design-tokens.md. All commands run from the rep
 
 ## T6: React side, example screen
 
-- [ ] SC8: regenerated wrappers carry `variant`, both props tables show it; `align` type-checks through `DsTableColumn`
-- [ ] storybook-react: theme toggle, `tokens.css`, dark Vitest instance; its stories pass in both themes
-- [ ] SC9: host story `Examples/Purchase orders` built from the components and the preset (rail, filters, tabs, table, alert, spend chart), screenshots at 1440×900 in both themes compared with `.impeccable/mocks/decision/assigned.html`
+- [x] SC8: regenerated wrappers carry `variant`, both props tables show it; `align` type-checks through `DsTableColumn`
+- [x] storybook-react: theme toggle, `tokens.css`, dark Vitest instance; its stories pass in both themes
+- [x] SC9: host story `Examples/Purchase orders` built from the components and the preset (rail, filters, tabs, table, alert, spend chart), screenshots at 1440×900 in both themes compared with `.impeccable/mocks/decision/assigned.html`
 - Files: `packages/storybook-react/**`, `packages/storybook-host/{src or stories}/examples/*`
 - Scope: M
 

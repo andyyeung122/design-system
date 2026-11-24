@@ -6,7 +6,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "lib": ["es2022", "dom", "dom.iterable"],
-    "types": ["node"]
+    "types": ["node", "vite/client"]
   },
-  "include": [".storybook/*.ts", "vitest.config.mts"]
+  "include": [".storybook/*.ts", "vitest.config.mts", "src/**/*.ts"]
 }
