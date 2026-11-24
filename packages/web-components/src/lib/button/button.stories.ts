@@ -74,3 +74,25 @@ export const ResetsForm: Story = {
     await expect(input).toHaveValue('a');
   },
 };
+
+export const Variants: Story = {
+  render: () => `<div style="display:flex;gap:8px;flex-wrap:wrap">
+  <ds-button>Export</ds-button>
+  <ds-button variant="primary">New order</ds-button>
+  <ds-button variant="danger">Delete order</ds-button>
+  <ds-button variant="primary" disabled>Approve</ds-button>
+</div>`,
+  play: async ({ canvasElement }) => {
+    const [neutral, primary] = [
+      ...canvasElement.querySelectorAll('ds-button'),
+    ] as Array<HTMLElement & { variant: string }>;
+    await expect(neutral.variant).toBe('neutral');
+    await expect(primary.variant).toBe('primary');
+    primary.variant = 'danger';
+    await expect(primary.getAttribute('variant')).toBe('danger');
+    primary.variant = 'neutral';
+    await expect(primary.hasAttribute('variant')).toBe(false);
+    // Leave the story as drawn.
+    primary.variant = 'primary';
+  },
+};

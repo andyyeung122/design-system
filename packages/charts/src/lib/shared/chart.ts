@@ -55,7 +55,7 @@ const template = document.createElement('template');
 template.innerHTML = `<style>
   :host { display: block; position: relative; font: 12px sans-serif; }
   svg { display: block; overflow: visible; }
-  [part='empty'] { display: flex; align-items: center; justify-content: center; color: #555; }
+  [part='empty'] { display: flex; align-items: center; justify-content: center; color: inherit; }
   [part='legend'] { display: flex; flex-wrap: wrap; gap: var(--ds-space, 0.5rem); margin: 0; padding: 0; list-style: none; }
   [part='legend'] li { display: flex; align-items: center; gap: 0.25em; }
   .swatch { width: 0.8em; height: 0.8em; border-radius: 2px; }

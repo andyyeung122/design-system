@@ -10,8 +10,9 @@
 | ngx             | Angular library: ControlValueAccessor / ngModel / reactive-forms support for web components; tests                                                                                                                   | web-components                                                 |
 | storybook-host  | The only web-components Storybook (port 4400): loads the `web-components` and `charts` stories by path, shows them as separate sidebar groups, runs all their story tests, and composes `storybook-react` via `refs` | web-components, charts (story files + manifests, not packages) |
 | storybook-react | One React Storybook (port 4403) with the stories for `react` and `react-charts` wrappers, plus their story tests; composed into the host                                                                             | react, react-charts                                            |
+| tokens          | Design tokens from one source: `tokens.css` (light, dark, `data-theme`, `data-accent`), Tailwind v3 presets for apps and component builds, contrast check (approved 2026-11-24)                                      | workspace                                                      |
 
-Build order: workspace -> web-components, charts -> storybook-host -> react, react-charts, ngx -> storybook-react (adds its `refs` entry to the host)
+Build order: workspace -> tokens -> web-components, charts -> storybook-host -> react, react-charts, ngx -> storybook-react (adds its `refs` entry to the host)
 
 Decisions:
 

@@ -23,6 +23,9 @@
     },
     {
       "path": "./packages/ngx"
+    },
+    {
+      "path": "./packages/tokens"
     }
   ],
   "compilerOptions": {}

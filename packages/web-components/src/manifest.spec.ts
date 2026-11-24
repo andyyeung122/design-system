@@ -28,7 +28,7 @@ const expected: Record<
   string,
   { attrs: string[]; events?: string[]; props?: string[] }
 > = {
-  'ds-button': { attrs: ['disabled', 'type'] },
+  'ds-button': { attrs: ['disabled', 'type', 'variant'] },
   'ds-input': {
     attrs: [...FORM, 'value', 'placeholder', 'type'],
     events: EDIT,

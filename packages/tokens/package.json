@@ -1,0 +1,52 @@
+{
+  "name": "@design-system/tokens",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Design tokens for @design-system: tokens.css and a Tailwind CSS v3 preset.",
+  "exports": {
+    "./package.json": "./package.json",
+    "./tokens.css": "./dist/tokens.css",
+    "./host.css": "./dist/host.css",
+    "./preset": "./dist/preset.cjs",
+    "./host-preset": "./dist/host-preset.cjs"
+  },
+  "files": [
+    "dist/*.css",
+    "dist/*.cjs"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "peerDependencies": {
+    "tailwindcss": "^3.4.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
+  },
+  "nx": {
+    "name": "tokens",
+    "targets": {
+      "build": {
+        "command": "node scripts/build.ts --out dist",
+        "options": {
+          "cwd": "{projectRoot}"
+        },
+        "inputs": [
+          "{projectRoot}/src/tokens.ts",
+          "{projectRoot}/scripts/build.ts"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ],
+        "cache": true
+      },
+      "test": {
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
+  }
+}

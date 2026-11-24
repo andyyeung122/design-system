@@ -1,65 +1,100 @@
-# Todo: ngx
+# Todo: design tokens and the Index & Binder look
 
-Source: tasks/plan.md, spec/SPEC-ngx.md. All commands run from the repo root.
+Source: tasks/plan.md, spec/SPEC-design-tokens.md. All commands run from the repo root.
 
-## T1: Angular library and DsCheckedAccessor
+## T1: tokens package
 
-- Install `@nx/angular@24.0.0`, then check `nx g @nx/angular:library --help`.
-- Remove the placeholder, then generate the library: publishable, `@design-system/ngx`, Vitest.
-- Install Angular 22.3 and ng-packagr 22.3 if the generator didn't.
-- Set peers `@angular/core` and `@angular/forms` to `>=22.0.0 <23.0.0`; dependency `@design-system/web-components`.
-- Write `src/lib/elements.ts` (the six subpath imports), `src/lib/validity.ts` and `src/lib/checked-accessor.ts`, plus `DS_FORMS` in `src/index.ts`.
+- Install `tailwindcss@3.4.19` (root devDependency).
+- Create `packages/tokens` (publishable, `@design-system/tokens`): `src/tokens.ts`, `scripts/build.ts`, exports `./tokens.css`, `./preset`, `./host.css`; add it to `spec/capability-map.md` and the root tsconfig references (`nx sync`).
 
-- [x] SC1: `npx nx build ngx` produces APF in `packages/ngx/dist` (`fesm2022`, `.d.ts`)
-- [x] Tests run in Chromium, not jsdom (`ElementInternals` exists in a test)
-- [x] SC2 (checkbox, switch): `[(ngModel)]` model → `checked`, and a click → model
-- [x] SC3 (checkbox, switch): `formControl` `setValue`, `disable()`/`enable()`, touched on focusout
-- [x] Writing before the first change detection still reaches the upgraded element
-- [x] `validityErrors` unit test: `valueMissing` → `required`; other flags keep their names; valid → `null`
-- Files: `packages/ngx/**`, root `package.json`, `nx.json` (generator plugin entry)
+- [x] `nx build tokens` writes `dist/tokens.css`, `dist/preset.cjs`, `dist/host.css`
+- [x] Every token appears in `tokens.css` for light, OS dark, `[data-theme="dark"]` and `[data-theme="light"]`
+- [x] SC1: a throwaway Tailwind config using the preset builds `bg-surface`, `text-ink`, `bg-accent/10`, `rounded-ear`, `h-control`
+- [x] SC6: the contrast check fails on a bad pair (probe, then reverted); all required pairs pass 4.5:1 in both themes
+- Files: `packages/tokens/**`, root `package.json`, `tsconfig.json`, `spec/capability-map.md`
 - Scope: M
 
-## T2: DsValueAccessor, validation and reset
+## T2: Pipeline end to end on ds-button, host Storybook in both themes
 
-- [x] SC2 and SC3 for `ds-input`, `ds-textarea`, `ds-select` (pick an option) and `ds-radio-group` (click a radio)
-- [x] `formControlName` inside a `formGroup`
-- [x] SC4: `form.reset()` clears all six
-- [x] SC5: a required `ds-input`, `ds-select` or `ds-checkbox` that's empty gives `{ required: true }`, and filled, valid; `type="email"` with `x` gives `{ typeMismatch: true }`
-- [x] SC6: `ds-select` `[(ngModel)]="'b'"` with `@for` options that arrive later shows `b`
-- [x] A probe: removing the `input` listener fails the value tests (checked once, then reverted)
-- Files: `packages/ngx/src/lib/value-accessor.ts`, `*.spec.ts`, `src/index.ts`
-- Scope: M
+- web-components: `tailwind.config.cjs`, `src/styles.css`, the `styles` target and its dependents; `shared/shadow.ts` builds `baseStyles` from `src/generated/styles.ts`.
+- `ds-button`: restyled, new reflected `variant` (`primary`, `danger`), stories for each variant.
+- Host Storybook: Light / Dark / OS toolbar toggle, `tokens.css` and Archivo in the preview, a dark-`colorScheme` Vitest instance.
+
+- [x] SC3: no app CSS + dark OS flips the button; `data-theme="dark"` on a wrapper overrides a light OS
+- [x] SC4: `--ds-accent` on a wrapper reaches the primary button and focus ring, and not a sibling outside it
+- [x] Button stories pass axe in light and dark
+- [x] All existing web-components tests still pass unchanged
+- Files: `packages/web-components/{tailwind.config.cjs,src/styles.css,package.json,src/lib/shared/shadow.ts,src/lib/button/*}`, `packages/storybook-host/.storybook/*`, `packages/storybook-host/vitest.config.mts`
+- Scope: L
 
 ## Checkpoint A
 
-- [x] `npx nx run-many -t build test lint typecheck -p ngx` exits 0
+- [x] `npx nx run-many -t build test lint typecheck -p tokens web-components storybook-host` exits 0
+- [x] Screenshot of the button stories in both themes, reviewed
 - [x] Commit
 
-## T3: Manifest coverage, dependencies, fresh clone
+### Evidence, T1–Checkpoint A (2026-11-24)
 
-- [x] SC7: `src/manifest.spec.ts` covers every form-associated element in `custom-elements.json`; the probe (drop `ds-switch`) fails it, then is reverted
-- [x] SC8: `src/deps.spec.ts`: peers, dependency, and `dist` imports only `@angular/*`, `rxjs` and `@design-system/web-components/*`
-- [x] SC9: a fresh clone runs `npm ci` and `npx nx run-many -t build test lint typecheck -p ngx --skip-nx-cache`, and the whole workspace is green
-- [x] README: a short ngx usage note (`imports: [DS_FORMS]`, `CUSTOM_ELEMENTS_SCHEMA`)
-- Files: `packages/ngx/src/{manifest,deps}.spec.ts`, `README.md`, `tasks/todo.md`
-- Scope: S
+| Item              | Proof                                                                                                                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1                | `nx build tokens` → `dist/{tokens,host}.css`, `dist/{preset,host-preset}.cjs`; `scripts/build.spec.ts` (11): every token in light / OS dark / forced dark, `data-accent`, host fallbacks, preset utilities through the Tailwind CLI                       |
+| SC6               | The first build failed on a real pair (white on amber 3.85:1), fixed to dark ink; a spec test runs a copy of the build on a broken palette and expects the failure                                                                                        |
+| SC3, SC4 (button) | `src/theme.browser.spec.ts`, 4 tests × light and dark OS Chromium: OS theme without app CSS, `data-theme` override, `data-accent` inside its region only, focus ring follows the accent. Probe: focus ring on `--_color-ink` → 2 failed, reverted (`cmp`) |
+| Stories           | 71 stories × light and dark = 142 passed, 34 s. The dark run first caught two theme-blind colours (charts empty text `#555`, tabs on the native dark button face), fixed                                                                                  |
+| Changed test      | `manifest.spec.ts`: `ds-button` attributes now include `variant` (the approved API addition)                                                                                                                                                              |
+| Checkpoint A      | `nx run-many -t build test lint typecheck -p tokens web-components charts storybook-host` exit 0; react, react-charts, storybook-react, ngx tests green; button screenshots in both themes reviewed                                                       |
+
+## T3: Form controls
+
+- [ ] `ds-input`, `ds-textarea`, `ds-select`/`ds-option`, `ds-checkbox`, `ds-switch`, `ds-radio-group`/`ds-radio` restyled; each state (hover, focus-visible, disabled, invalid, checked) has its own look
+- [ ] The radio-group inline `<style>` moves to the shared sheet
+- [ ] Their stories pass axe in both themes; existing tests unchanged
+- Files: `packages/web-components/src/lib/{input,textarea,select,checkbox,switch,radio-group,shared}/*`, `src/styles.css`
+- Scope: M
+
+## T4: Tabs, table, dialog, tooltip
+
+- [ ] Tabs as divider ears (active ear raised, accent top edge, joins the panel)
+- [ ] Table: sunken uppercase header band, 40px rows, tabular figures, new `align="end"` on `ds-table-column`
+- [ ] Dialog panel and backdrop; inverted tooltip
+- [ ] The table and tooltip inline styles move to the shared sheet; SC2: no colour literal or inline `<style>` left in any component file (grep)
+- [ ] Their stories pass axe in both themes; existing tests unchanged
+- Files: `packages/web-components/src/lib/{tabs,table,dialog,tooltip}/*`, `src/styles.css`
+- Scope: M
+
+## T5: Charts
+
+- [ ] Same pipeline in `packages/charts` (`tailwind.config.cjs`, `src/styles.css`, `styles` target)
+- [ ] Axes, gridlines and tooltip from tokens; series in the fixed binder order starting from `--ds-accent`; tabular figures
+- [ ] SC4 for charts: `--ds-accent` on a wrapper changes the first series only inside it
+- [ ] Chart stories pass axe in both themes; existing chart tests unchanged
+- Files: `packages/charts/**`
+- Scope: M
 
 ## Checkpoint B
 
-- [x] Every SPEC-ngx criterion is ticked with its proof; the spec is marked IMPLEMENTED
+- [ ] `npm run build && npm test && npm run lint` green
+- [ ] Commit
+
+## T6: React side, example screen
+
+- [ ] SC8: regenerated wrappers carry `variant` and `align`; both props tables show them
+- [ ] storybook-react: theme toggle, `tokens.css`, dark Vitest instance; its stories pass in both themes
+- [ ] SC9: host story `Examples/Purchase orders` built from the components and the preset (rail, filters, tabs, table, alert, spend chart), screenshots at 1440×900 in both themes compared with `.impeccable/mocks/decision/assigned.html`
+- Files: `packages/storybook-react/**`, `packages/storybook-host/{src or stories}/examples/*`
+- Scope: M
+
+## T7: Finish
+
+- [ ] `impeccable detect --json` on the changed targets; findings fixed or noted
+- [ ] Finish review against the direction contract; material fixes done
+- [ ] SC10: `DESIGN.md` written from the shipped system
+- [ ] READMEs: tokens usage (`tokens.css`, preset, `data-theme`, `--ds-accent`)
+- [ ] SC7: fresh clone, `npm ci`, `npm run build && npm test && npm run lint` green; web-components `dist` imports nothing outside itself
+- Files: `DESIGN.md`, `README.md`, `packages/tokens/README.md`
+- Scope: M
+
+## Checkpoint C
+
+- [ ] Every SPEC-design-tokens criterion ticked with its proof; the spec is marked IMPLEMENTED
 - [ ] Commit, then review with you
-
-### Evidence (2026-11-23)
-
-| SC     | Proof                                                                                                                                                                                                                 |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | `nx build ngx` → `packages/ngx/dist`: `fesm2022/design-system-ngx.mjs`, `types/design-system-ngx.d.ts`, `package.json` (peers Angular 22, `sideEffects: true`)                                                        |
-| 2      | `checked-accessor.spec.ts`, `value-accessor.spec.ts`: `[(ngModel)]` model → element and user edit → model, for all six (typing via `userEvent.fill`, `selectOptions`, clicking a radio, clicking the native checkbox) |
-| 3      | Same files: `[formControl]` `setValue`, user edit, `disable()`/`enable()`, touched on focusout; `formControlName` in a `formGroup` with all six                                                                       |
-| 4      | `form.reset()` → `value` `''` for the four value elements, `checked` false for checkbox and switch                                                                                                                    |
-| 5      | Required, empty `ds-input`/`ds-select`/`ds-checkbox` → `{ required: true }`, filled → `null`; `type="email"` `x` → `{ typeMismatch: true }`                                                                           |
-| 6      | `ds-select` `[(ngModel)]` `b` with `@for` options set 50 ms later → `value` `b`                                                                                                                                       |
-| 7      | `manifest.spec.ts`: the six form tags from `custom-elements.json` each bind to `[formControl]`; probe: `ds-switch` dropped from the selector → 5 failed, reverted                                                     |
-| 8      | `deps.spec.ts` (node): peers, the single dependency, published deps = web-components + ng-packagr's `tslib`, `dist` imports allow-listed                                                                              |
-| 9      | Fresh clone + `npm ci` → `nx run-many -t build test lint typecheck -p ngx --skip-nx-cache` green (34 tests); workspace green (7 projects)                                                                             |
-| Probes | No `change` listener → 4 failed; no `input` listener → 9 failed; no `valueMissing` → `required` mapping → 4 failed; all reverted (`cmp`)                                                                              |

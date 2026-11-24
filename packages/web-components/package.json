@@ -28,6 +28,9 @@
     "custom-elements.json",
     "!**/*.tsbuildinfo"
   ],
+  "devDependencies": {
+    "@design-system/tokens": "0.0.1"
+  },
   "nx": {
     "name": "web-components",
     "targets": {
@@ -43,7 +46,10 @@
         "outputs": [
           "{projectRoot}/custom-elements.json"
         ],
-        "cache": true
+        "cache": true,
+        "dependsOn": [
+          "styles"
+        ]
       },
       "build": {
         "dependsOn": [
@@ -61,6 +67,33 @@
         "dependsOn": [
           "build",
           "^build"
+        ]
+      },
+      "styles": {
+        "command": "node ../tokens/scripts/styles.ts",
+        "options": {
+          "cwd": "{projectRoot}"
+        },
+        "dependsOn": [
+          "^build"
+        ],
+        "inputs": [
+          "{projectRoot}/src/lib/**/*.ts",
+          "{projectRoot}/src/styles.css",
+          "{projectRoot}/tailwind.config.cjs",
+          "{workspaceRoot}/packages/tokens/scripts/styles.ts",
+          {
+            "dependentTasksOutputFiles": "**/*.{css,cjs}"
+          }
+        ],
+        "outputs": [
+          "{projectRoot}/src/generated"
+        ],
+        "cache": true
+      },
+      "lint": {
+        "dependsOn": [
+          "styles"
         ]
       }
     }

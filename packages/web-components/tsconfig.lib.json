@@ -11,7 +11,11 @@
     "types": []
   },
   "include": ["src/**/*.ts"],
-  "references": [],
+  "references": [
+    {
+      "path": "../tokens"
+    }
+  ],
   "exclude": [
     "vite.config.ts",
     "vite.config.mts",

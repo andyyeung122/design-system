@@ -1,0 +1,100 @@
+// Theme contract (SPEC-design-tokens SC3, SC4), run once with a light and once with a dark OS.
+import hostCss from '@design-system/tokens/host.css?raw';
+import tokensCss from '@design-system/tokens/tokens.css?raw';
+import { afterEach, describe, expect, it } from 'vitest';
+import './lib/button/button.js';
+
+const osDark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+/** The built-in [light, dark] value of a token, read from the generated host defaults. */
+function builtIn(token: string): [string, string] {
+  const found = [
+    ...hostCss.matchAll(
+      new RegExp(`--_${token}: var\\(--ds-${token}, ([^)]+)\\)`, 'g'),
+    ),
+  ].map((m) => `rgb(${m[1].replaceAll(' ', ', ')})`);
+  return [found[0], found[1]];
+}
+
+const face = (host: Element) =>
+  getComputedStyle(
+    host.shadowRoot?.querySelector('button') as HTMLButtonElement,
+  ).backgroundColor;
+
+function mount(html: string): HTMLElement {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  document.body.append(div);
+  return div;
+}
+
+let tokens: HTMLStyleElement | undefined;
+function loadTokens() {
+  tokens = document.createElement('style');
+  tokens.textContent = tokensCss;
+  document.head.append(tokens);
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  tokens?.remove();
+  tokens = undefined;
+});
+
+describe('with no app CSS', () => {
+  it('follows the OS theme', () => {
+    const [light, dark] = builtIn('color-surface');
+    const view = mount('<ds-button>Save</ds-button>');
+    expect(face(view.querySelector('ds-button') as Element)).toBe(
+      osDark ? dark : light,
+    );
+  });
+});
+
+describe('with tokens.css', () => {
+  it('data-theme on an ancestor forces the other theme', () => {
+    loadTokens();
+    const [light, dark] = builtIn('color-surface');
+    const forced = osDark ? 'light' : 'dark';
+    const view = mount(
+      `<ds-button id="os">OS</ds-button><div data-theme="${forced}"><ds-button id="forced">Forced</ds-button></div>`,
+    );
+    expect(face(view.querySelector('#os') as Element)).toBe(
+      osDark ? dark : light,
+    );
+    expect(face(view.querySelector('#forced') as Element)).toBe(
+      osDark ? light : dark,
+    );
+  });
+
+  it('data-accent re-points the accent inside its region only', () => {
+    loadTokens();
+    const theme = osDark ? 1 : 0;
+    const view = mount(
+      `<ds-button variant="primary" id="outside">Out</ds-button><section data-accent="green"><ds-button variant="primary" id="inside">In</ds-button></section>`,
+    );
+    expect(face(view.querySelector('#inside') as Element)).toBe(
+      builtIn('color-binder-green')[theme],
+    );
+    expect(face(view.querySelector('#outside') as Element)).toBe(
+      builtIn('color-binder-blue')[theme],
+    );
+  });
+
+  it('the focus ring follows the region accent', async () => {
+    loadTokens();
+    const theme = osDark ? 1 : 0;
+    const view = mount(
+      '<section data-accent="red"><ds-button>Go</ds-button></section>',
+    );
+    const inner = view
+      .querySelector('ds-button')
+      ?.shadowRoot?.querySelector('button') as HTMLButtonElement;
+    const { userEvent } = await import('vitest/browser');
+    await userEvent.keyboard('{Tab}');
+    expect(inner.matches(':focus-visible')).toBe(true);
+    expect(getComputedStyle(inner).outlineColor).toBe(
+      builtIn('color-binder-red')[theme],
+    );
+  });
+});

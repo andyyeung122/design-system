@@ -1,0 +1,66 @@
+/*
+ * The shared shadow stylesheet. Layout and type live as utilities in each template; states and
+ * host-attribute variants live here. Colours only ever come from token utilities or `--_*`.
+ * No Preflight: `@tailwind base` here only emits Tailwind's `--tw-*` defaults.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :host {
+    font-family: var(--_font-sans);
+    font-size: var(--_text-sm);
+    line-height: 1.25rem;
+    color: rgb(var(--_color-ink));
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  :host(:focus-visible),
+  :focus-visible {
+    outline: var(--ds-focus-ring, 2px solid rgb(var(--_color-accent)));
+    outline-offset: 2px;
+  }
+  label,
+  [part='label'] {
+    margin-inline-end: var(--ds-space, 0.5rem);
+  }
+}
+
+@layer components {
+  /* ds-button: neutral by default; every state is its own mark. */
+  .button {
+    @apply border-line-strong bg-surface text-ink;
+    box-shadow: inset 0 -1px 0 rgb(var(--_color-ink) / 0.08);
+  }
+  .button:hover:enabled {
+    @apply bg-surface-sunken;
+  }
+  .button:active:enabled {
+    @apply translate-y-px;
+    box-shadow: none;
+  }
+  :host([variant='primary']) .button:enabled {
+    @apply border-accent bg-accent text-on-accent;
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+  }
+  :host([variant='primary']) .button:hover:enabled {
+    @apply bg-accent/90;
+  }
+  :host([variant='danger']) .button:enabled {
+    @apply border-bad bg-bad text-surface;
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+  }
+  :host([variant='danger']) .button:hover:enabled {
+    @apply bg-bad/90;
+  }
+  /* Disabled is drawn, not just faded: a dashed edge on a sunken face. */
+  .button:disabled {
+    @apply cursor-not-allowed border-dashed bg-surface-sunken text-ink-muted;
+    box-shadow: none;
+  }
+}
