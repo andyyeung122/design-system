@@ -21,7 +21,7 @@ Source: tasks/plan.md, spec/SPEC-design-tokens.md. All commands run from the rep
 - Host Storybook: Light / Dark / OS toolbar toggle, `tokens.css` and Archivo in the preview, a dark-`colorScheme` Vitest instance.
 
 - [x] SC3: no app CSS + dark OS flips the button; `data-theme="dark"` on a wrapper overrides a light OS
-- [x] SC4: `--ds-accent` on a wrapper reaches the primary button and focus ring, and not a sibling outside it
+- [x] SC4: `--ds-color-accent` on a wrapper reaches the primary button and focus ring, and not a sibling outside it
 - [x] Button stories pass axe in light and dark
 - [x] All existing web-components tests still pass unchanged
 - Files: `packages/web-components/{tailwind.config.cjs,src/styles.css,package.json,src/lib/shared/shadow.ts,src/lib/button/*}`, `packages/storybook-host/.storybook/*`, `packages/storybook-host/vitest.config.mts`
@@ -65,8 +65,8 @@ Source: tasks/plan.md, spec/SPEC-design-tokens.md. All commands run from the rep
 ## T5: Charts
 
 - [x] Same pipeline in `packages/charts` (`tailwind.config.cjs`, `src/styles.css`, `styles` target)
-- [x] Axes, gridlines and tooltip from tokens; series in the fixed binder order starting from `--ds-accent`; tabular figures
-- [x] SC4 for charts: `--ds-accent` on a wrapper changes the first series only inside it
+- [x] Axes, gridlines and tooltip from tokens; series in the fixed binder order starting from `--ds-color-accent`; tabular figures
+- [x] SC4 for charts: `--ds-color-accent` on a wrapper changes the first series only inside it
 - [x] Chart stories pass axe in both themes; existing chart tests unchanged
 - Files: `packages/charts/**`
 - Scope: M
@@ -97,15 +97,28 @@ Source: tasks/plan.md, spec/SPEC-design-tokens.md. All commands run from the rep
 
 ## T7: Finish
 
-- [ ] `impeccable detect --json` on the changed targets; findings fixed or noted
-- [ ] Finish review against the direction contract; material fixes done
-- [ ] SC10: `DESIGN.md` written from the shipped system
-- [ ] READMEs: tokens usage (`tokens.css`, preset, `data-theme`, `--ds-accent`)
-- [ ] SC7: fresh clone, `npm ci`, `npm run build && npm test && npm run lint` green; web-components `dist` imports nothing outside itself
+- [x] `impeccable detect --json` on the changed targets; findings fixed or noted
+- [x] Finish review against the direction contract; material fixes done
+- [x] SC10: `DESIGN.md` written from the shipped system
+- [x] READMEs: tokens usage (`tokens.css`, preset, `data-theme`, `--ds-color-accent`)
+- [x] SC7: fresh clone, `npm ci`, `npm run build && npm test && npm run lint` green; web-components `dist` imports nothing outside itself
 - Files: `DESIGN.md`, `README.md`, `packages/tokens/README.md`
 - Scope: M
 
 ## Checkpoint C
 
-- [ ] Every SPEC-design-tokens criterion ticked with its proof; the spec is marked IMPLEMENTED
+- [x] Every SPEC-design-tokens criterion ticked with its proof; the spec is marked IMPLEMENTED
 - [ ] Commit, then review with you
+
+### Evidence, T6–Checkpoint C (2026-11-24)
+
+| Item      | Proof                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SC8       | `variant` in `custom-elements.json`, `packages/react/src/generated/button.ts` and both props tables; `types.spec.tsx` compiles `variant="primary"` and `align: 'end'` and rejects `variant="loud"` and `align: 'middle'` (`@ts-expect-error`)                                                                                                                                                                            |
+| SC9       | Theme toolbar (OS / Light / Dark) in both Storybooks; storybook-react runs every story in light and dark (48). `Examples/Purchase orders` in the host, axe in both themes; screenshots at 1440×900 in both themes compared with the chosen sketch                                                                                                                                                                        |
+| T6 fix    | axe on the new screen caught `scrollable-region-focusable` on `ds-table`: the table now scrolls in a `scroller` part that becomes a labelled, focusable region only while it overflows (new theme test, both themes)                                                                                                                                                                                                     |
+| T7 detect | `impeccable detect --json` flagged the invalid field's 3px side stripe; replaced with a red ring (the counterpart of the focus ring). Re-run: `[]`                                                                                                                                                                                                                                                                       |
+| SC10      | `DESIGN.md` written from the shipped tokens and components. Finish review against the direction contract: every promise met; one gap left and recorded (chart band labels collide in narrow charts)                                                                                                                                                                                                                      |
+| SC5       | Host stories 144 and React stories 48, each story once per theme, `a11y: { test: 'error' }`                                                                                                                                                                                                                                                                                                                              |
+| SC7       | Fresh clone of `b3db4f3`: `npm ci`, `nx run-many -t build lint typecheck --skip-nx-cache` and `nx run-many -t test --parallel=1 --skip-nx-cache` exit 0 (tokens 11, web-components 32, charts 13, react 23, react-charts 8, host 144, storybook-react 48, ngx 34). web-components `dist` has no bare import. Existing test edits: the manifest test's pinned attribute list gained `variant` (the new API), nothing else |
+| SC2       | Re-run after T6: no colour literal or `<style>` in any component file                                                                                                                                                                                                                                                                                                                                                    |

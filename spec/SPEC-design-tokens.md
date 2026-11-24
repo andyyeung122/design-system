@@ -1,4 +1,4 @@
-# Spec: design tokens and the Index & Binder look — V1 (Status: APPROVED 2026-11-24)
+# Spec: design tokens and the Index & Binder look — V1 (Status: IMPLEMENTED 2026-11-24)
 
 Modules: new `tokens`; changes to `web-components`, `charts`, `storybook-host`, `storybook-react` (see spec/capability-map.md)
 
@@ -30,7 +30,7 @@ Give every component and chart one deliberate look, built with Tailwind CSS v3 a
    `:host { --_ink: var(--ds-color-ink, 22 25 29) }`, and a dark copy inside `@media (prefers-color-scheme: dark)`.
    - Without `tokens.css`: light or dark from the OS.
    - With `tokens.css`: the app's values (and `data-theme`) win, because the public variables inherit through the shadow boundary.
-   - An app overrides any token by setting `--ds-…` on any ancestor, which is how `--ds-accent` scoping works.
+   - An app overrides any token by setting `--ds-…` on any ancestor, which is how `--ds-color-accent` (or `data-accent`) scoping works.
 4. **Tailwind runs at build time only.** Each of web-components and charts gets a `tailwind.config.cjs` (the tokens preset, `content` = its own `src/lib/**/*.ts`, `preflight: false`) and an `src/styles.css` with `@tailwind components; @tailwind utilities;` plus `@layer components` rules for states and `::slotted`. A new `styles` target runs the Tailwind CLI and writes `src/generated/styles.ts` (`export const css = "…"`), gitignored like the React wrappers.
    - `shared/shadow.ts` builds `baseStyles` from that string. Templates use Tailwind classes, e.g. `<button part="button" class="h-control px-3 rounded-sm …">`.
    - `build`, `test`, `typecheck`, `lint`, `cem` and both Storybooks depend on `styles`.
@@ -44,7 +44,7 @@ Give every component and chart one deliberate look, built with Tailwind CSS v3 a
    - **table:** uppercase `xs` headers on a sunken band, 40px rows, `line-soft` row rules, tabular figures, numeric columns end-aligned with a new optional `align: 'end'` field on the `DsTableColumn` object. (Columns are objects set through the `columns` property, not elements; corrected 2026-11-24 during T4.)
    - **dialog:** surface panel, 4px radius, one shadow, ink-tinted backdrop.
    - **tooltip:** inverted (ink ground, surface text), 12px.
-   - **charts:** axes and gridlines in `line`/`ink-muted`; series take binder colours in a fixed order, starting from `--ds-accent`; the pie/donut uses the same order; values use tabular figures.
+   - **charts:** axes and gridlines in `line`/`ink-muted`; series take binder colours in a fixed order, starting from `--ds-color-accent` (or `data-accent`); the pie/donut uses the same order; values use tabular figures.
 6. **New attributes are additive.** `variant` on button and the optional `align` field of `DsTableColumn` are the only API changes. `variant` goes into the manifest, so the React wrappers and props tables pick it up through the existing generator; `align` reaches React through the exported `DsTableColumn` type.
 7. **Storybook shows both themes.** Each Storybook gets a toolbar toggle (Light / Dark / OS) that sets `data-theme` on the preview `<html>`, loads `tokens.css` and Archivo. The host gains one story, `Examples/Purchase orders`, that composes the components into the chosen screen.
 8. **Contrast is enforced.** The token build checks each text/background pair it is meant for (ink on surface, on-accent on accent, each status on its soft background, ink-muted on surface) for 4.5:1 in both themes, and fails the build if one misses. The amber binder colour is fill-only (it fails as text on white); it gets `on-binder-amber` = ink.
@@ -84,7 +84,7 @@ packages/charts/            # same three files
 - **Components (Chromium):** a theme test per package mounts each element and reads computed styles:
   - with no `tokens.css`, `color-scheme: dark` emulation flips the button's background;
   - `data-theme="dark"` on an ancestor overrides a light OS;
-  - `--ds-accent` set on a wrapper reaches the active tab's top edge and the focus ring.
+  - `--ds-color-accent` (or `data-accent`) set on a wrapper reaches the active tab's top edge and the focus ring.
 - **Accessibility:** every existing story already fails on any axe violation. The Storybook Vitest run executes all stories twice, light and dark, so contrast is checked in both themes.
 - **No behaviour changes:** all existing interaction tests stay green unchanged.
 - **Visual check:** screenshots of the purchase-orders story in both themes at 1440×900, reviewed against the chosen sketch (`.impeccable/mocks/decision/assigned.html`), then the design skill's detector and finish review.
@@ -100,7 +100,7 @@ packages/charts/            # same three files
 1. `npx nx build tokens` writes `tokens.css`, `preset.cjs` and the host block; an app's `tailwind.config` with `presets: [require('@design-system/tokens/preset')]` produces `bg-surface`, `text-ink`, `bg-accent/10`, `rounded-ear`, `h-control`.
 2. Every `ds-*` component and chart is styled from the shared sheet; no component file contains a colour literal or an inline `<style>`.
 3. With no app CSS, components follow the OS theme; with `tokens.css`, `data-theme` on an ancestor forces either theme.
-4. `--ds-accent` on a region recolours tabs, checked controls, focus rings and the first chart series inside it, and nothing outside it.
+4. `--ds-color-accent` (or `data-accent`) on a region recolours tabs, checked controls, focus rings and the first chart series inside it, and nothing outside it.
 5. Every story passes axe in light and dark.
 6. The token build fails when a required pair is under 4.5:1.
 7. All existing tests pass unchanged; `npm run build && npm test && npm run lint` is green; web-components `dist` imports nothing outside itself.
