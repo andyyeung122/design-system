@@ -3,6 +3,7 @@ import {
   DsRecordManager,
   type DsFilter,
   type DsGroupRow,
+  type DsRecordChange,
   type DsRecord,
   type DsViewRow,
 } from '../records/records.js';
@@ -87,6 +88,8 @@ template.innerHTML = `<div part="scroller" class="scroller"><table part="table" 
  * @csspart filter-popover - The filter popover.
  * @csspart resize-handle - A column's resize handle.
  * @csspart group-row - A group row (its single cell holds the expand/collapse button).
+ * @csspart placeholder-row - A server-mode row that hasn't loaded yet.
+ * @csspart error-row - The row saying rows couldn't load, with its Retry button.
  */
 export class DsTable extends HTMLElement {
   // Every reflected property is listed so the manifest records its attribute.
@@ -104,6 +107,8 @@ export class DsTable extends HTMLElement {
   #status: HTMLElement;
   // A text or range filter waiting out its typing delay; run early when the popover closes.
   #pendingFilter: (() => void) | null = null;
+  // A server filter's row count is only known when its first answer arrives.
+  #countPending = false;
   // A header drag just moved a column, so the click that ends it mustn't sort.
   #dragged = false;
   #filterTimer = 0;
@@ -112,7 +117,7 @@ export class DsTable extends HTMLElement {
   // What each rendered row last drew; `#generation` moves on every data or column change.
   #drawn = new WeakMap<
     HTMLTableRowElement,
-    { row: DsViewRow<object>; generation: number }
+    { row: DsViewRow<object> | undefined; generation: number }
   >();
   #generation = 0;
   #rowHeight = 0;
@@ -120,10 +125,17 @@ export class DsTable extends HTMLElement {
   #focus = { row: -1, col: 0 };
   #frame = 0;
   #lastHeight = -1;
-  #onChange = (): void => {
+  #onChange = (e?: Event): void => {
+    const reason = (e as CustomEvent<DsRecordChange> | undefined)?.detail
+      .reason;
     this.#generation++;
     this.#updateHead();
     this.#render();
+    if (reason === 'error') this.#announce("Rows couldn't load");
+    if (reason === 'rows' && this.#countPending) {
+      this.#countPending = false;
+      this.#announceCount();
+    }
   };
   // A table wider than its box scrolls; only then is the scroller a focusable region,
   // so keyboard users can scroll it (WCAG 2.1.1) without an extra tab stop otherwise.
@@ -403,6 +415,11 @@ export class DsTable extends HTMLElement {
     clearTimeout(this.#filterTimer);
     this.#pendingFilter = null;
     this.#manager.filters = { ...this.#manager.filters, [column.key]: filter };
+    this.#countPending = this.#manager.loading;
+    if (!this.#countPending) this.#announceCount();
+  }
+
+  #announceCount(): void {
     const n = this.#manager.rowCount;
     this.#announce(`${n} ${n === 1 ? 'row' : 'rows'}`);
   }
@@ -583,7 +600,17 @@ export class DsTable extends HTMLElement {
     if (count > next && height)
       children.push(this.#spacer((count - next) * height));
     this.#rowEls = rowEls;
+    // After a failed load, the message and Retry go first in the rendered window, so they're in view.
+    if (manager.error !== undefined) {
+      const first = children.findIndex(
+        (tr) => !tr.classList.contains('spacer'),
+      );
+      children.splice(first < 0 ? children.length : first, 0, this.#errorRow());
+    }
     this.#body.replaceChildren(...children);
+    // Reading the window's rows is what asks the server for them, so this is known only now.
+    if (manager.loading) this.#table.setAttribute('aria-busy', 'true');
+    else this.#table.removeAttribute('aria-busy');
     if (!this.#rowHeight && rowEls.size) {
       this.#rowHeight = (
         rowEls.values().next().value as HTMLTableRowElement
@@ -593,6 +620,23 @@ export class DsTable extends HTMLElement {
         this.#scroller.dispatchEvent(new Event('scroll'));
     }
     this.#applyFocus(hadFocus);
+  }
+
+  #errorRow(): HTMLTableRowElement {
+    const tr = document.createElement('tr');
+    tr.setAttribute('part', 'error-row');
+    const td = document.createElement('td');
+    td.colSpan = Math.max(1, this.#columns.length);
+    const retry = document.createElement('ds-button');
+    retry.textContent = 'Retry';
+    retry.addEventListener('click', () => {
+      this.#manager.refresh();
+      // The button is gone now; focus goes back to the grid.
+      this.#setFocus(this.#focus, true);
+    });
+    td.append("Rows couldn't load. ", retry);
+    tr.append(td);
+    return tr;
   }
 
   #spacer(height: number): HTMLTableRowElement {
@@ -612,22 +656,27 @@ export class DsTable extends HTMLElement {
     row: DsViewRow<object> | undefined,
   ): void {
     tr.setAttribute('aria-rowindex', String(index + 2));
-    if (!row) return;
     const drawn = this.#drawn.get(tr);
-    if (drawn?.row === row && drawn.generation === this.#generation) return;
+    if (drawn && drawn.row === row && drawn.generation === this.#generation)
+      return;
     this.#drawn.set(tr, { row, generation: this.#generation });
     // Rows inside groups carry their depth: `aria-level` for the tree, `--depth` for the indent.
     const grouped = this.#manager.groupBy.length > 0;
-    if (grouped) {
+    if (grouped && row) {
       tr.setAttribute('aria-level', String(row.depth + 1));
       tr.style.setProperty('--depth', String(row.depth));
     } else {
       tr.removeAttribute('aria-level');
       tr.style.removeProperty('--depth');
     }
-    if (tr.dataset['kind'] !== row.kind) {
+    const kind = row?.kind ?? 'placeholder';
+    if (tr.dataset['kind'] !== kind) {
       tr.replaceChildren();
-      tr.dataset['kind'] = row.kind;
+      tr.dataset['kind'] = kind;
+    }
+    if (!row) {
+      this.#drawPlaceholder(tr);
+      return;
     }
     if (row.kind === 'group') {
       this.#drawGroup(tr, row);
@@ -697,6 +746,26 @@ export class DsTable extends HTMLElement {
     (td.firstElementChild as HTMLElement).replaceChildren(
       mark,
       `${column?.header ?? row.key}: ${value} (${row.count})`,
+    );
+  }
+
+  /** A row not loaded yet: empty cells (still focusable, so the keyboard can move through) with a bar. */
+  #drawPlaceholder(tr: HTMLTableRowElement): void {
+    tr.setAttribute('part', 'placeholder-row');
+    tr.removeAttribute('aria-expanded');
+    if (tr.cells.length === this.#columns.length) return;
+    tr.replaceChildren(
+      ...this.#columns.map((_, i) => {
+        const td = document.createElement('td');
+        td.setAttribute('role', 'gridcell');
+        td.tabIndex = -1;
+        td.setAttribute('aria-colindex', String(i + 1));
+        const bar = document.createElement('span');
+        bar.className = 'placeholder';
+        bar.setAttribute('aria-hidden', 'true');
+        td.append(bar);
+        return td;
+      }),
     );
   }
 

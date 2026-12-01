@@ -138,6 +138,13 @@
   tr[aria-expanded='true'] .group-mark {
     transform: rotate(90deg);
   }
+  /* Server rows not loaded yet: a soft bar where the text will be. */
+  .placeholder {
+    @apply inline-block h-2.5 w-3/4 rounded-sm bg-line-soft align-middle;
+  }
+  .table tr[part='error-row'] td {
+    @apply h-auto whitespace-normal bg-bad-soft py-2 text-ink;
+  }
   /* Beats the header's text-start: numeric columns align to the end. */
   .table .text-end {
     text-align: end;

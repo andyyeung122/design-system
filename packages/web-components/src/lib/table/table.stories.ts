@@ -801,3 +801,123 @@ export const Groups: Story = {
     ]);
   },
 };
+
+// A fake server over 500 orders. `delays` are taken one per query, then `delay`; `fail` is read when a query is asked.
+type Order = { id: string; amount: number };
+const orders: Order[] = Array.from({ length: 500 }, (_, i) => ({
+  id: `PO-${i + 1}`,
+  // 37 and 500 share no factor, so amounts are 0–499 in a shuffled order.
+  amount: (i * 37) % 500,
+}));
+const server = { delays: [] as number[], delay: 20, fail: false };
+const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export const Server: Story = {
+  render: () => {
+    Object.assign(server, { delays: [300], delay: 20, fail: false });
+    const manager = new DsRecordManager<Order>({
+      mode: 'server',
+      idKey: 'id',
+      blockSize: 50,
+    });
+    manager.addEventListener('query', (e) => {
+      const q = e.detail;
+      const fail = server.fail;
+      setTimeout(() => {
+        if (fail) return q.fail(new Error('offline'));
+        let rows = orders.filter((o) =>
+          Object.entries(q.filters).every(
+            ([k, f]) =>
+              f?.type !== 'text' ||
+              String((o as Record<string, unknown>)[k]).includes(f.contains),
+          ),
+        );
+        const s = q.sort[0];
+        if (s) {
+          const v = (o: Order) =>
+            (o as Record<string, unknown>)[s.key] as number;
+          rows = [...rows].sort(
+            (a, b) => (v(a) - v(b)) * (s.dir === 'asc' ? 1 : -1),
+          );
+        }
+        q.respond({
+          total: rows.length,
+          rows: rows
+            .slice(q.offset, q.offset + q.limit)
+            .map((data) => ({ kind: 'record' as const, data })),
+        });
+      }, server.delays.shift() ?? server.delay);
+    });
+    const t = document.createElement('ds-table');
+    t.caption = 'Orders';
+    t.style.height = '320px';
+    t.columns = [
+      { key: 'id', header: 'Order', sortable: false },
+      { key: 'amount', header: 'Amount', align: 'end', filter: false },
+    ];
+    t.manager = manager;
+    return t;
+  },
+  play: async ({ canvasElement }) => {
+    const t = table(canvasElement);
+    const grid = t.shadowRoot?.querySelector('table') as HTMLTableElement;
+    const placeholders = () =>
+      t.shadowRoot?.querySelectorAll('[part="placeholder-row"]').length ?? 0;
+    const errorRow = () =>
+      t.shadowRoot?.querySelector('[part="error-row"]') as HTMLElement | null;
+
+    // The first answer is slow: busy until it arrives.
+    await expect(grid).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(column(t, 0)[0]).toBe('PO-1'));
+    // The first window reaches into the second block, which loads next.
+    await waitFor(() => expect(grid).not.toHaveAttribute('aria-busy'));
+    await expect(grid).toHaveAttribute('aria-rowcount', '501');
+
+    // Scrolling far: placeholder rows until their blocks arrive.
+    server.delay = 150;
+    scroller(t).scrollTop = 300 * 40;
+    await waitFor(() => expect(placeholders()).toBeGreaterThan(0));
+    await expect(grid).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(placeholders()).toBe(0), { timeout: 2000 });
+    await expect(grid).not.toHaveAttribute('aria-busy');
+
+    // A sort while loading: the old query answers last and is ignored; the scroll position stays.
+    const top = scroller(t).scrollTop;
+    server.delay = 250;
+    t.manager.refresh();
+    server.delay = 20;
+    await userEvent.click(headerButton(t, 1));
+    await settle(400);
+    const shown = bodyRows(t).map((r) => [
+      Number(r.getAttribute('aria-rowindex')) - 2,
+      Number(r.querySelectorAll('td')[1].textContent),
+    ]);
+    await expect(shown.length).toBeGreaterThan(0);
+    // Sorted ascending, amount N is at view index N.
+    await expect(shown.every(([index, amount]) => index === amount)).toBe(true);
+    await expect(scroller(t).scrollTop).toBe(top);
+
+    // A server filter announces its count once the answer arrives, not the old total.
+    await userEvent.click(filterButton(t, 0));
+    await typeInto(field(popover(t, 0), 'Contains'), 'PO-1');
+    await waitFor(() => expect(status(t)).toBe('111 rows'));
+    await userEvent.keyboard('{Escape}');
+    t.manager.filters = {};
+
+    // A failure: a message with Retry, announced; Retry reloads and focus returns to the grid.
+    server.fail = true;
+    t.manager.refresh();
+    await waitFor(() =>
+      expect(errorRow()).toHaveTextContent("Rows couldn't load."),
+    );
+    await waitFor(() => expect(grid).not.toHaveAttribute('aria-busy'));
+    await expect(status(t)).toBe("Rows couldn't load");
+    server.fail = false;
+    await userEvent.click(
+      errorRow()?.querySelector('ds-button') as HTMLElement,
+    );
+    await waitFor(() => expect(placeholders()).toBe(0));
+    await expect(errorRow()).toBeNull();
+    await expect(focused(t)?.matches('td, th')).toBe(true);
+  },
+};
