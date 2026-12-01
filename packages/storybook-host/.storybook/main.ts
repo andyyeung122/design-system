@@ -35,17 +35,17 @@ const config: StorybookConfig = {
     name: getAbsolutePath('@storybook/web-components-vite'),
     options: {},
   },
-  // The React Storybook (npm run storybook:react) shows up as the "React" section. Dev only:
-  // there's no deployed React Storybook yet, so a static host build has no ref.
+  // The React Storybook (npm run storybook:react) shows up as the "React" section. In a static
+  // build it's the react/ folder next to this one (the Pages workflow copies it there).
   refs: (
     _config,
     { configType },
-  ): Record<string, { title: string; url: string }> => {
-    if (configType === 'DEVELOPMENT') {
-      return { react: { title: 'React', url: 'http://localhost:4403' } };
-    }
-    return {};
-  },
+  ): Record<string, { title: string; url: string }> => ({
+    react: {
+      title: 'React',
+      url: configType === 'DEVELOPMENT' ? 'http://localhost:4403' : './react',
+    },
+  }),
 };
 
 function getAbsolutePath(value: string): string {

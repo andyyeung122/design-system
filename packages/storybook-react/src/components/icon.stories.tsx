@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { upgraded } from '../helpers';
 
 // Served by this Storybook's staticDirs; a host app sets this to wherever it hosts its icons.
-iconConfig.path = '/icons';
+// Relative, so it also works when Storybook is served from a subpath (GitHub Pages: /<repo>/react/).
+iconConfig.path = './icons';
 
 const meta = {
   title: 'Components/Icon',

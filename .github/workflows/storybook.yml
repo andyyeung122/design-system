@@ -25,8 +25,11 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      # Nx runs web-components' and charts' `cem` targets first (build-storybook's dependsOn).
-      - run: npx nx run storybook-host:build-storybook
+      # Nx runs web-components' and charts' `cem` targets first (build-storybook's dependsOn), and
+      # builds the React wrappers before storybook-react (^build).
+      - run: npx nx run-many -t build-storybook -p storybook-host storybook-react
+      # The host's React section loads ./react (refs in storybook-host/.storybook/main.ts).
+      - run: cp -r packages/storybook-react/storybook-static packages/storybook-host/storybook-static/react
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
