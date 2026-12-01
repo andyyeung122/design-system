@@ -13,6 +13,8 @@ const config: StorybookConfig = {
     // Whole example screens: the components plus app layout from the Tailwind preset.
     '../src/**/*.stories.ts',
   ],
+  // Sample icons for the Icon story (iconConfig.path = '/icons').
+  staticDirs: [{ from: '../../web-components/stories/icons', to: '/icons' }],
   addons: [
     getAbsolutePath('@storybook/addon-docs'),
     getAbsolutePath('@storybook/addon-a11y'),

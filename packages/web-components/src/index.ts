@@ -9,3 +9,4 @@ export * from './lib/dialog/dialog.js';
 export * from './lib/tabs/tabs.js';
 export * from './lib/tooltip/tooltip.js';
 export * from './lib/table/table.js';
+export * from './lib/icon/icon.js';

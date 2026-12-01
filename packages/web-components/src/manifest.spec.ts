@@ -53,11 +53,12 @@ const expected: Record<
   'ds-tabs': { attrs: ['selected', 'label'], events: ['ds-tab-change'] },
   'ds-tab-panel': { attrs: ['label'] },
   'ds-tooltip': { attrs: ['text'] },
+  'ds-icon': { attrs: ['src', 'label'] },
   'ds-table': { attrs: ['caption'], props: ['columns', 'rows'] },
 };
 
 describe('custom-elements.json', () => {
-  it('lists exactly the 14 V1 tags', () => {
+  it('lists exactly the 15 tags', () => {
     expect([...byTag.keys()].sort()).toEqual(Object.keys(expected).sort());
   });
 
