@@ -27,23 +27,23 @@ Previous todo (table-data, complete): see git history, commit e55aadb.
 
 ## T3: Sort
 
-- [ ] Click cycle, Shift+click second level, `aria-sort`, direction and level markers, Enter / Shift+Enter, `sortable: false`, live announcement
+- [x] Click cycle, Shift+click second level, `aria-sort`, direction and level markers, Enter / Shift+Enter, `sortable: false`, live announcement
 - Scope: S
 
 ## T4: Filter
 
-- [ ] Popover per type (text debounced, set with Select all, range), Clear, active marker, Alt+↓ opens, Esc returns focus, `filter: false`, row count announced
+- [x] Popover per type (text debounced, set with Select all, range), Clear, active marker, Alt+↓ opens, Esc returns focus, `filter: false`, row count announced
 - Scope: M
 
 ## T5: Resize and move
 
-- [ ] Drag and keyboard resize with `minWidth` held; `ds-column-resize` on release
-- [ ] Drag and Ctrl+Shift+←/→ move; `ds-column-move`; header and body stay aligned; `resizable: false`, `movable: false`
+- [x] Drag and keyboard resize with `minWidth` held; `ds-column-resize` on release
+- [x] Drag and Ctrl+Shift+←/→ move; `ds-column-move`; header and body stay aligned; `resizable: false`, `movable: false`
 - Scope: M
 
 ## Checkpoint B
 
-- [ ] Full run green; screenshot of header controls in both themes, reviewed; commit
+- [x] Full run green; screenshot of header controls in both themes, reviewed; commit
 
 ## T6: Group rows
 
@@ -78,3 +78,17 @@ Previous todo (table-data, complete): see git history, commit e55aadb.
 | Design       | One render path: the window plus the focused row, with spacer rows only when a gap is above 0, so unbounded tables render every row and no spacers, as before. Rows are reused by view index; a row only redraws when its view row or the data generation changed                                                                                                                               |
 | Checkpoint A | Full run exit 0 (8 projects). The first attempt failed `web-components:typecheck`: a manager of specific rows wasn't assignable to `ds-table.manager`, because `DsField.value` and the custom filter's `test` were function properties (contravariant). Both are methods now, `manager` is `DsRecordManager<object>`, and a typing test in `records.spec.ts` pins it with an interface row type |
 | Screenshots  | `VirtualScroll` at 900×560 in light and dark: sticky header over scrolled rows, inset focus ring on the focused cell, end-aligned amounts                                                                                                                                                                                                                                                       |
+
+### Evidence, T3–T5 (2026-12-01)
+
+| Item         | Proof                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T3           | `Sort`: click cycle asc → desc → off, Shift+click second level keeping its place, `aria-sort` only on the first level, numbered markers, Enter / Shift+Enter on the header, `sortable: false`, announcements ("Sorted by Dept, ascending, then Amount, descending", "Sort cleared"); header text unchanged                                                                          |
+| T4           | `Filter`: text (accent-insensitive, applied after 200 ms), set (formatted labels, Select all, nothing checked hides every row, Clear), range (inclusive, reopening shows the bounds), Alt+↓ opens, Esc closes and returns focus to the header, closing flushes a pending edit, active marker and label, `filter: false`, row count announced                                        |
+| T4 fixes     | A render after a filter change pulled focus out of the popover's input (it restored focus whenever focus was anywhere in the table): now only a focused cell is restored, which also protects custom-cell controls. Esc is handled on the popover because the browser only light-dismisses on trusted keys                                                                          |
+| T5           | `Columns`: keyboard resize in 16 px steps from the handle (the focused header's handle is the next tab stop), `minWidth` held, drag resize firing `ds-column-resize` once on release, Ctrl+Shift+→ move with cells following and focus kept, unmovable column stays, drag move with a drop marker and no sort from the ending click, header and body widths equal after each change |
+| T5 fix       | axe: a focusable `separator` needs `aria-valuenow`; it now carries the column's rendered width, refreshed on resize                                                                                                                                                                                                                                                                 |
+| Split        | `table.ts` passed 600 lines (935), so the stateless header pieces (`headerCell`, `nextSort`, `sortAnnouncement`, `filterFields`) moved to `table/header.ts`; `table.ts` is 764 (render, focus, keys, drag). The styles script now scans every non-test module in a component's folder, so `header.ts` classes reach `table.styles`                                                  |
+| Spec note    | With every set value unchecked the table writes a custom "nothing" filter (an empty `set` list hides nothing by the manager's rule); a server can't evaluate it — recorded as a `shortcut:` in `header.ts`                                                                                                                                                                          |
+| Screenshots  | `Sort` with two levels, an active range filter and the Order filter open, light and dark: markers, accent funnel, popover under its button                                                                                                                                                                                                                                          |
+| Checkpoint B | `nx run-many -t build test lint typecheck --parallel=1`: 8 projects green. The first run caught the manifest test: a generic `#fire(type, …)` helper showed up as an event named `type`, so the events are now dispatched with literal names and `manifest.spec.ts` expects `ds-column-resize`, `ds-column-move` and the `manager` property                                         |

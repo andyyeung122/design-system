@@ -4,10 +4,16 @@
  * - src/generated/styles.ts: the `:host` token defaults (dist/host.css) followed by Tailwind's build
  *   of src/styles.css, as `export const css`.
  * - src/generated/<name>.styles.ts, for each src/lib/<name>/<name>.css: Tailwind's build of that file
- *   with content limited to src/lib/<name>/<name>.ts, as a constructed `export const styles`.
+ *   with content limited to the .ts modules in src/lib/<name>/, as a constructed `export const styles`.
  */
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -37,7 +43,15 @@ const components = existsSync('src/lib')
 const [base, ...sheets] = await Promise.all([
   tailwind('src/styles.css'),
   ...components.map((name) =>
-    tailwind(`src/lib/${name}/${name}.css`, `./src/lib/${name}/${name}.ts`),
+    tailwind(
+      `src/lib/${name}/${name}.css`,
+      // Every module in the component's folder, not its stories or tests.
+      [
+        `./src/lib/${name}/*.ts`,
+        `!./src/lib/${name}/*.stories.ts`,
+        `!./src/lib/${name}/*.spec.ts`,
+      ].join(','),
+    ),
   ),
 ]);
 const host = readFileSync(

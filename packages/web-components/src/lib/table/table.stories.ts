@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { DsRecordManager } from '../records/records.js';
+import { clear } from '../../../stories/helpers.js';
 import type { DsTable } from './table.js';
 import './table.js';
 
@@ -373,5 +374,343 @@ export const VirtualScroll: Story = {
     await expect(firstRender).toBeLessThan(100);
     await expect(step).toBeLessThan(8);
     await expect(bodyRows(t).length).toBeLessThan(61);
+  },
+};
+
+const ths = (t: DsTable) => [...(t.shadowRoot?.querySelectorAll('th') ?? [])];
+const headerButton = (t: DsTable, i: number) =>
+  ths(t)[i].querySelector('[part="header-button"]') as HTMLElement;
+const status = (t: DsTable) =>
+  t.shadowRoot?.querySelector('[role="status"]')?.textContent;
+const column = (t: DsTable, i: number) =>
+  text(t, `tbody td:nth-child(${i + 1})`);
+
+export const Sort: Story = {
+  render: () => {
+    const t = document.createElement('ds-table');
+    t.caption = 'Orders';
+    t.columns = [
+      { key: 'id', header: 'Order', sortable: false },
+      { key: 'dept', header: 'Dept' },
+      { key: 'amount', header: 'Amount', align: 'end' },
+    ];
+    t.rows = [
+      { id: 'PO-1', dept: 'IT', amount: 30 },
+      { id: 'PO-2', dept: 'HR', amount: 10 },
+      { id: 'PO-3', dept: 'IT', amount: 20 },
+      { id: 'PO-4', dept: 'HR', amount: 40 },
+    ];
+    return t;
+  },
+  play: async ({ canvasElement }) => {
+    const t = table(canvasElement);
+    await expect(ths(t)[0].querySelector('[part="header-button"]')).toBeNull();
+
+    // Click: ascending, descending, off.
+    await userEvent.click(headerButton(t, 2));
+    await expect(column(t, 2)).toEqual(['10', '20', '30', '40']);
+    await expect(ths(t)[2]).toHaveAttribute('aria-sort', 'ascending');
+    await expect(status(t)).toBe('Sorted by Amount, ascending');
+    await expect(text(t, 'th')).toEqual(['Order', 'Dept', 'Amount']);
+    await userEvent.click(headerButton(t, 2));
+    await expect(column(t, 2)).toEqual(['40', '30', '20', '10']);
+    await expect(ths(t)[2]).toHaveAttribute('aria-sort', 'descending');
+    await expect(ths(t)[2]).toHaveAttribute('data-sort', 'desc');
+    await userEvent.click(headerButton(t, 2));
+    await expect(column(t, 0)).toEqual(['PO-1', 'PO-2', 'PO-3', 'PO-4']);
+    await expect(ths(t)[2]).not.toHaveAttribute('aria-sort');
+    await expect(status(t)).toBe('Sort cleared');
+
+    // Shift+click adds a level; aria-sort stays on the first; levels are numbered.
+    await userEvent.click(headerButton(t, 1));
+    // One session, so the held Shift reaches the clicks.
+    const user = userEvent.setup();
+    await user.keyboard('{Shift>}');
+    await user.click(headerButton(t, 2));
+    await user.click(headerButton(t, 2));
+    await user.keyboard('{/Shift}');
+    await expect(t.manager.sort).toEqual([
+      { key: 'dept', dir: 'asc' },
+      { key: 'amount', dir: 'desc' },
+    ]);
+    await expect(column(t, 0)).toEqual(['PO-4', 'PO-2', 'PO-1', 'PO-3']);
+    await expect(ths(t)[1]).toHaveAttribute('aria-sort', 'ascending');
+    await expect(ths(t)[2]).not.toHaveAttribute('aria-sort');
+    await expect(ths(t)[1].querySelector('.sort-mark')).toHaveTextContent('1');
+    await expect(ths(t)[2].querySelector('.sort-mark')).toHaveTextContent('2');
+    await expect(status(t)).toBe(
+      'Sorted by Dept, ascending, then Amount, descending',
+    );
+
+    // Keyboard on the header: Enter sorts, Shift+Enter adds; not on an unsortable column.
+    await expect(focused(t)).toBe(ths(t)[2]);
+    await userEvent.keyboard('{Enter}'); // Amount was descending: the cycle turns it off
+    await expect(t.manager.sort).toEqual([]);
+    await userEvent.keyboard('{Enter}');
+    await expect(t.manager.sort).toEqual([{ key: 'amount', dir: 'asc' }]);
+    await userEvent.keyboard('{ArrowLeft}{Shift>}{Enter}{/Shift}');
+    await expect(t.manager.sort).toEqual([
+      { key: 'amount', dir: 'asc' },
+      { key: 'dept', dir: 'asc' },
+    ]);
+    await userEvent.keyboard('{ArrowLeft}{Enter}');
+    await expect(t.manager.sort).toHaveLength(2);
+  },
+};
+
+const filterButton = (t: DsTable, i: number) =>
+  ths(t)[i].querySelector('[part="filter-button"]') as HTMLElement;
+const popover = (t: DsTable, i: number) =>
+  ths(t)[i].querySelector('[part="filter-popover"]') as HTMLElement;
+const field = (pop: HTMLElement, label: string) =>
+  [
+    ...pop.querySelectorAll<HTMLElement & { label: string }>(
+      'ds-input, ds-checkbox',
+    ),
+  ].find((f) => f.label === label) as unknown as HTMLElement & {
+    value: string;
+    checked: boolean;
+  };
+// Click a ds-checkbox's native input, as a person does (the host itself isn't the control).
+const toggle = (box: HTMLElement) =>
+  userEvent.click(box.shadowRoot?.querySelector('input') as HTMLInputElement);
+const typeInto = async (el: HTMLElement, value: string) => {
+  const input = el.shadowRoot?.querySelector('input') as HTMLInputElement;
+  await clear(input);
+  if (value) await userEvent.type(input, value);
+};
+
+export const Filter: Story = {
+  render: () => {
+    const t = document.createElement('ds-table');
+    t.caption = 'Orders';
+    t.columns = [
+      { key: 'id', header: 'Order', filter: false },
+      { key: 'supplier', header: 'Supplier' },
+      {
+        key: 'status',
+        header: 'Status',
+        filter: 'set',
+        valueFormatter: (v) => `● ${v}`,
+      },
+      { key: 'amount', header: 'Amount', align: 'end', filter: 'range' },
+    ];
+    t.rows = [
+      { id: 'PO-1', supplier: 'Halden Steel', status: 'Approved', amount: 500 },
+      { id: 'PO-2', supplier: 'Café Stéel', status: 'Draft', amount: 1500 },
+      { id: 'PO-3', supplier: 'Timber Co', status: 'Rejected', amount: 2500 },
+      { id: 'PO-4', supplier: 'Nordsteel', status: 'Approved', amount: 3500 },
+    ];
+    return t;
+  },
+  play: async ({ canvasElement }) => {
+    const t = table(canvasElement);
+    const ids = () => column(t, 0);
+    await expect(filterButton(t, 0)).toBeNull();
+    await expect(filterButton(t, 1)).toHaveAttribute(
+      'aria-label',
+      'Filter Supplier',
+    );
+    await expect(text(t, 'th')).toEqual([
+      'Order',
+      'Supplier',
+      'Status',
+      'Amount',
+    ]);
+
+    // Text: applied after typing stops; accent-insensitive; the count is announced.
+    await userEvent.click(filterButton(t, 1));
+    const textPop = popover(t, 1);
+    await expect(textPop.matches(':popover-open')).toBe(true);
+    await expect(textPop).toHaveAttribute('role', 'dialog');
+    await typeInto(field(textPop, 'Contains'), 'steel');
+    await waitFor(() => expect(ids()).toEqual(['PO-1', 'PO-2', 'PO-4']));
+    await expect(status(t)).toBe('3 rows');
+    await expect(ths(t)[1]).toHaveAttribute('data-filtered');
+    await expect(filterButton(t, 1)).toHaveAttribute(
+      'aria-label',
+      'Filter Supplier, active',
+    );
+    // Esc closes it and focus goes back to the header cell.
+    await userEvent.keyboard('{Escape}');
+    await expect(textPop.matches(':popover-open')).toBe(false);
+    await expect(focused(t)).toBe(ths(t)[1]);
+    await expect(text(t, 'th')).toEqual([
+      'Order',
+      'Supplier',
+      'Status',
+      'Amount',
+    ]);
+
+    // Set: formatted labels, Select all, nothing checked hides every row.
+    await userEvent.keyboard('{ArrowRight}{Alt>}{ArrowDown}{/Alt}');
+    const setPop = popover(t, 2);
+    await expect(setPop.matches(':popover-open')).toBe(true);
+    await toggle(field(setPop, '● Approved'));
+    await expect(ids()).toEqual(['PO-2']);
+    await expect(t.manager.filters['status']).toEqual({
+      type: 'set',
+      values: ['Draft', 'Rejected'],
+    });
+    await toggle(field(setPop, 'Select all'));
+    await expect(t.manager.filters['status']).toBeUndefined();
+    await toggle(field(setPop, 'Select all'));
+    await expect(ids()).toEqual([]);
+    await expect(status(t)).toBe('0 rows');
+    await userEvent.click(setPop.querySelector('ds-button') as HTMLElement); // Clear
+    await expect(t.manager.filters['status']).toBeUndefined();
+    await expect(field(setPop, 'Select all').checked).toBe(true);
+    await userEvent.keyboard('{Escape}');
+
+    // Range: min and max, inclusive; reopening shows the current bounds.
+    await userEvent.click(filterButton(t, 3));
+    const rangePop = popover(t, 3);
+    await typeInto(field(rangePop, 'Min'), '1500');
+    await typeInto(field(rangePop, 'Max'), '2500');
+    await waitFor(() => expect(ids()).toEqual(['PO-2']));
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(filterButton(t, 3));
+    await expect(field(popover(t, 3), 'Min').value).toBe('1500');
+    // Closing flushes a pending edit instead of dropping it.
+    await typeInto(field(popover(t, 3), 'Max'), '9000');
+    await userEvent.keyboard('{Escape}');
+    await expect(t.manager.filters['amount']).toEqual({
+      type: 'range',
+      min: 1500,
+      max: 9000,
+    });
+    await expect(ids()).toEqual(['PO-2', 'PO-4']); // the Supplier "steel" filter still applies
+  },
+};
+
+const pointer = (el: Element, type: string, clientX: number) =>
+  el.dispatchEvent(
+    new PointerEvent(type, {
+      clientX,
+      clientY: 0,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+      composed: true,
+    }),
+  );
+const centerX = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.left + r.width / 2;
+};
+
+export const Columns: Story = {
+  render: () => {
+    const t = document.createElement('ds-table');
+    t.caption = 'Orders';
+    t.style.width = '640px';
+    t.columns = [
+      { key: 'id', header: 'Order', width: 120, movable: false },
+      { key: 'supplier', header: 'Supplier', minWidth: 80 },
+      { key: 'amount', header: 'Amount', align: 'end', resizable: false },
+    ];
+    t.rows = [
+      { id: 'PO-1', supplier: 'Halden Steel', amount: 500 },
+      { id: 'PO-2', supplier: 'Timber Co', amount: 1500 },
+    ];
+    return t;
+  },
+  play: async ({ canvasElement }) => {
+    const t = table(canvasElement);
+    const resized: unknown[] = [];
+    const moved: unknown[] = [];
+    t.addEventListener('ds-column-resize', (e) =>
+      resized.push((e as CustomEvent).detail),
+    );
+    t.addEventListener('ds-column-move', (e) =>
+      moved.push((e as CustomEvent).detail),
+    );
+    const handle = (i: number) =>
+      ths(t)[i].querySelector('[part="resize-handle"]') as HTMLElement | null;
+    const aligned = () =>
+      ths(t).every(
+        (th, i) =>
+          Math.abs(
+            th.getBoundingClientRect().width -
+              cells(t)[i].getBoundingClientRect().width,
+          ) < 1,
+      );
+    await expect(handle(2)).toBeNull();
+    await expect(handle(0)).toHaveAttribute('role', 'separator');
+    await expect(handle(0)).toHaveAttribute('aria-valuenow', '120');
+
+    // Keyboard resize: the focused header's handle is the next tab stop; ←/→ in 16 px steps, never under minWidth.
+    ths(t)[1].focus();
+    await expect(handle(1)).toHaveAttribute('tabindex', '0');
+    await expect(handle(0)).toHaveAttribute('tabindex', '-1');
+    handle(1)?.focus();
+    const start = ths(t)[1].offsetWidth;
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(resized.at(-1)).toEqual({
+      key: 'supplier',
+      width: start + 16,
+    });
+    await expect(handle(1)).toHaveAttribute(
+      'aria-valuenow',
+      String(start + 16),
+    );
+    for (let i = 0; i < 40; i++) await userEvent.keyboard('{ArrowLeft}');
+    await expect(t.columns[1].width).toBe(80);
+    await expect(ths(t)[1].getBoundingClientRect().width).toBeCloseTo(80, 0);
+    await expect(aligned()).toBe(true);
+
+    // Drag resize: the event fires once, on release.
+    const before = resized.length;
+    const h0 = handle(0) as HTMLElement;
+    const x = h0.getBoundingClientRect().right - 2;
+    pointer(h0, 'pointerdown', x);
+    pointer(h0, 'pointermove', x + 30);
+    pointer(h0, 'pointermove', x + 60);
+    await expect(resized.length).toBe(before);
+    pointer(h0, 'pointerup', x + 60);
+    await expect(resized.at(-1)).toEqual({ key: 'id', width: 180 });
+    await expect(ths(t)[0].getBoundingClientRect().width).toBeCloseTo(180, 0);
+    await expect(aligned()).toBe(true);
+
+    // Keyboard move: Ctrl+Shift+←/→ on a header; cells follow; focus stays on the moved header.
+    ths(t)[1].focus();
+    await userEvent.keyboard(
+      '{Control>}{Shift>}{ArrowRight}{/Shift}{/Control}',
+    );
+    await expect(text(t, 'th')).toEqual(['Order', 'Amount', 'Supplier']);
+    await expect(text(t, 'tbody tr:first-child td')).toEqual([
+      'PO-1',
+      '500',
+      'Halden Steel',
+    ]);
+    await expect(moved.at(-1)).toEqual({ key: 'supplier', from: 1, to: 2 });
+    await expect(focused(t)).toHaveTextContent('Supplier');
+    await expect(status(t)).toBe('Moved Supplier to column 3 of 3');
+    // An unmovable column stays put.
+    ths(t)[0].focus();
+    await userEvent.keyboard(
+      '{Control>}{Shift>}{ArrowRight}{/Shift}{/Control}',
+    );
+    await expect(text(t, 'th')).toEqual(['Order', 'Amount', 'Supplier']);
+
+    // Drag move: drop Supplier on Amount; the click that ends the drag doesn't sort.
+    const supplier = ths(t)[2];
+    pointer(supplier, 'pointerdown', centerX(supplier));
+    pointer(supplier, 'pointermove', centerX(ths(t)[1]));
+    await expect(ths(t)[1]).toHaveAttribute('data-drop', 'before');
+    pointer(supplier, 'pointermove', centerX(ths(t)[1]));
+    pointer(supplier, 'pointerup', centerX(ths(t)[1]));
+    supplier
+      .querySelector('[part="header-button"]')
+      ?.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, composed: true }),
+      );
+    await expect(text(t, 'th')).toEqual(['Order', 'Supplier', 'Amount']);
+    await expect(moved.at(-1)).toEqual({ key: 'supplier', from: 2, to: 1 });
+    await expect(t.manager.sort).toEqual([]);
+    await expect(
+      t.shadowRoot?.querySelector('[data-drop], [data-dragging]'),
+    ).toBeNull();
+    await expect(aligned()).toBe(true);
   },
 };

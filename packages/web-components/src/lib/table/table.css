@@ -32,6 +32,81 @@
   .table th {
     @apply sticky top-0 z-10 h-9 border-b border-line bg-surface-sunken px-3.5 text-start text-xs font-semibold uppercase tracking-wider text-ink-muted;
   }
+  /* A sortable header is a bare button: same type as the header, an arrow that shows the direction. */
+  .header-button {
+    @apply m-0 inline-flex max-w-full cursor-pointer items-center gap-1 border-0 bg-transparent p-0 uppercase text-inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .header-button:hover {
+    @apply text-ink;
+  }
+  .sort-mark {
+    @apply inline-flex h-3 min-w-3 items-center justify-center text-[0.625rem] tabular-nums;
+  }
+  th[data-sort] .header-button {
+    @apply text-ink;
+  }
+  th[data-sort] .sort-mark::before {
+    @apply mr-0.5 inline-block h-1.5 w-2 bg-current;
+    content: '';
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  th[data-sort='desc'] .sort-mark::before {
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  /* The filter button: a small funnel, accent while its filter is active. */
+  .filter-button {
+    @apply ml-1 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 align-middle text-ink-muted;
+  }
+  .filter-button::before {
+    @apply h-2.5 w-2.5 bg-current;
+    content: '';
+    clip-path: polygon(0 0, 100% 0, 62% 50%, 62% 100%, 38% 85%, 38% 50%);
+  }
+  .filter-button:hover {
+    @apply bg-surface text-ink;
+  }
+  th[data-filtered] .filter-button {
+    @apply text-accent;
+  }
+  /* The resize handle: an invisible strip on the header's end edge that shows a line when used. */
+  .resize-handle {
+    @apply absolute bottom-0 right-0 top-0 w-2 cursor-col-resize;
+    touch-action: none;
+  }
+  .resize-handle:hover,
+  .resize-handle:focus-visible {
+    box-shadow: inset -2px 0 0 rgb(var(--_color-accent));
+  }
+  .resize-handle:focus-visible {
+    outline: none;
+  }
+  th[data-movable] {
+    @apply select-none;
+    touch-action: none;
+  }
+  th[data-dragging] {
+    @apply cursor-grabbing opacity-60;
+  }
+  th[data-drop='before'] {
+    box-shadow: inset 2px 0 0 rgb(var(--_color-accent));
+  }
+  th[data-drop='after'] {
+    box-shadow: inset -2px 0 0 rgb(var(--_color-accent));
+  }
+  /* Drawn in the top layer under its button; the UA centres popovers, so undo that. */
+  .filter-popover {
+    @apply m-0 flex w-60 flex-col gap-2 rounded-md border border-line bg-surface p-3 text-sm normal-case tracking-normal text-ink shadow-overlay;
+    position: fixed;
+    inset: auto;
+  }
+  .filter-popover:not(:popover-open) {
+    @apply hidden;
+  }
+  .filter-list {
+    @apply flex max-h-60 flex-col gap-1 overflow-y-auto pl-1;
+  }
   .table td {
     @apply h-row border-b border-line-soft px-3.5;
   }

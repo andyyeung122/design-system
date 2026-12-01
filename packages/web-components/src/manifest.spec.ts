@@ -54,7 +54,11 @@ const expected: Record<
   'ds-tab-panel': { attrs: ['label'] },
   'ds-tooltip': { attrs: ['text'] },
   'ds-icon': { attrs: ['src', 'label'] },
-  'ds-table': { attrs: ['caption'], props: ['columns', 'rows'] },
+  'ds-table': {
+    attrs: ['caption'],
+    events: ['ds-column-resize', 'ds-column-move'],
+    props: ['columns', 'rows', 'manager'],
+  },
 };
 
 describe('custom-elements.json', () => {
