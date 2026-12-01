@@ -67,6 +67,8 @@ export function createComponent<
     function Component(props, forwardedRef) {
       const element = useRef<El | null>(null);
       const handlers = useRef<Record<string, unknown>>({});
+      // Each property's value before React first set it, restored when its prop is removed.
+      const initial = useRef<Record<string, unknown>>({});
 
       const values: Record<string, unknown> = {};
       const current: Record<string, unknown> = {};
@@ -84,7 +86,12 @@ export function createComponent<
       useLayoutEffect(() => {
         handlers.current = current;
         const el = element.current as unknown as Record<string, unknown>;
-        for (const [key, value] of Object.entries(values)) {
+        for (const key of properties) {
+          if (values[key] !== undefined && !(key in initial.current)) {
+            initial.current[key] = el[key];
+          }
+          const value =
+            values[key] !== undefined ? values[key] : initial.current[key];
           if (value !== undefined && el[key] !== value) el[key] = value;
         }
       });

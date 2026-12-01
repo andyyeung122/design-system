@@ -95,6 +95,18 @@ describe('createComponent', () => {
     expect(el.value).toBe('reset');
   });
 
+  it('restores the element default when a prop is removed', () => {
+    const { container: view, rerender } = render(
+      <Input label="L" name="email" />,
+    );
+    const el = view.querySelector('ds-input') as DsInput;
+    expect(el.name).toBe('email');
+    rerender(<Input label="L" />);
+    expect(el.name).toBe('');
+    rerender(<Input label="L" name="again" />);
+    expect(el.name).toBe('again');
+  });
+
   it('calls the latest handler once per native event, with the native event', () => {
     const first = vi.fn();
     const second = vi.fn();
