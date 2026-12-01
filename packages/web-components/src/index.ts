@@ -10,3 +10,4 @@ export * from './lib/tabs/tabs.js';
 export * from './lib/tooltip/tooltip.js';
 export * from './lib/table/table.js';
 export * from './lib/icon/icon.js';
+export * from './lib/records/records.js';

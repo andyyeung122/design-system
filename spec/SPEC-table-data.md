@@ -1,4 +1,4 @@
-# Spec: table-data, records for the data table — V1 (Status: DRAFT 2026-11-24)
+# Spec: table-data, records for the data table — V1 (Status: IMPLEMENTED 2026-12-01)
 
 Module: `table-data` (see spec/capability-map.md). It lives in `packages/web-components` and is consumed next by `data-table` (the new `ds-table`) and then `react-table-cells`.
 
@@ -44,14 +44,14 @@ Give the data table a data layer that apps can own and share. Rows become record
    - **Query state:** `sort`, `filters` and `groupBy` are properties. Setting one recomputes the view (local) or drops the loaded windows and asks again (server), then fires `change`.
    - **Sorting:** a list of `{ key, dir: 'asc' | 'desc' }`, applied in order. The default compare: empty values (`null`, `undefined`, `''`) last in both directions; numbers and dates by value; booleans false first; everything else as text through `Intl.Collator` with `numeric: true` (so `PO-9` sorts before `PO-10`). `fields[key].compare` replaces it. The sort is stable.
    - **Filters:** one per field, all must pass. `text` (case- and accent-insensitive contains), `range` (`min` and/or `max`, inclusive, numbers or dates), `set` (the value is one of `values`; an empty list hides nothing), `custom` (`test(value, record)`). Setting a field's filter to `undefined` removes it.
-   - **Grouping:** `groupBy` is a list of fields, outermost first. Group rows carry the field, value, depth and the number of records below them after filtering. Groups are ordered by that field's sort entry if it has one, otherwise ascending. Group ids are stable strings built from the path of values, so collapsed state survives re-sorting and data changes.
+   - **Grouping:** `groupBy` is a list of fields, outermost first. Group rows carry the field, value, depth and the number of records below them after filtering. Groups are ordered by that field's sort entry if it has one, otherwise ascending. Empty values (`null`, `undefined`, `''`) form one group with value `null`, sorted last. Group ids are stable strings built from the path of fields and values, so collapsed state survives re-sorting and data changes.
    - **Collapsing:** groups start expanded (`groupsExpanded: false` in the options starts them collapsed). `toggleGroup(id)`, `expandAll()`, `collapseAll()`. A collapsed group's rows are not in the view.
-   - **Data changes (local):** `rows` setter (replace all), `add(...rows)`, `update(id, patch)`, `remove(...ids)`, `getById(id)`. Each recomputes the view and fires `change` with `reason: 'data'` and the affected ids.
-   - **Distinct values:** `values(key)` returns the field's distinct values in sort order (for the set filter's list in the table). Local mode only.
+   - **Data changes (local):** `rows` setter (replace all), `add(...rows)`, `update(id, patch)`, `remove(...ids)`, `getById(id)`. Each recomputes the view and fires `change` with `reason: 'data'` and the affected ids (the `rows` setter sends no ids). `update` throws for an unknown id or a patch that changes the id; `remove` skips unknown ids. The `rows` getter returns every row in the order added.
+   - **Distinct values:** `values(key)` returns the field's distinct non-empty values, ascending (for the set filter's list in the table). Local mode only.
 
 5. **Server mode** (`new DsRecordManager({ mode: 'server', idKey: 'id', blockSize: 100 })`):
    - The table reads `rowAt(i)`; an index not loaded yet returns `undefined` and the manager fires one `query` event for that block. Blocks are `blockSize` rows (default 100). A block already being loaded isn't asked for twice.
-   - The `query` event detail: `{ sort, filters, groupBy, collapsed, groupsExpanded, offset, limit, signal, respond, fail }`.
+   - The `query` event detail: `{ sort, filters, groupBy, collapsed, groupsExpanded, offset, limit, signal, respond, fail }`. `collapsed` lists the group ids toggled away from `groupsExpanded`: the collapsed groups when groups start expanded, the expanded ones otherwise.
      - `respond({ total, rows })` answers it: `total` is the view's full row count, and `rows` are the view rows from `offset` on, records as `{ kind: 'record', data, depth? }` and groups as `{ kind: 'group', id, key, value, count, depth, expanded? }`. The server does the grouping because only it has all the rows.
      - `fail(error)` sets `manager.error` and fires `change` with `reason: 'error'`.
      - `signal` aborts when the answer is no longer wanted (the query state changed, or `refresh()`), so the app can pass it to `fetch`. A late answer to an old query is ignored, never merged.
@@ -129,4 +129,4 @@ export type DsRecordChange = {
 
 ## Open Questions
 
-None blocking. Decision 1 renames the classes to `DsRecord` / `DsRecordManager`; say if you want the bare names despite the clash with TypeScript's `Record`.
+None. Names approved as `DsRecord` / `DsRecordManager` (2026-12-01).
