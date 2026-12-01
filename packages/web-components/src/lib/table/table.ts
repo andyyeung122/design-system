@@ -60,17 +60,24 @@ const OVERSCAN = 10;
 const FIRST_WINDOW = 60;
 const FILTER_DELAY = 200;
 const RESIZE_STEP = 16;
+// What a custom cell's content can hold that takes focus; a shadow host that delegates focus counts.
+const CONTROL =
+  'a[href], button, input, select, textarea, [tabindex], [contenteditable]';
+const controls = (cell: Element): HTMLElement[] =>
+  [...cell.querySelectorAll<HTMLElement>('*')].filter(
+    (el) => el.matches(CONTROL) || el.shadowRoot?.delegatesFocus,
+  );
 // How far a header must be dragged before it counts as a move, not a click.
 const DRAG_START = 5;
 
 const template = document.createElement('template');
-template.innerHTML = `<div part="scroller" class="scroller"><table part="table" class="table" role="grid"><caption part="caption" hidden></caption><colgroup></colgroup><thead part="head"><tr aria-rowindex="1"></tr></thead><tbody part="body"></tbody></table></div><div class="sr-only" role="status"></div>`;
+template.innerHTML = `<div part="scroller" class="scroller"><table part="table" class="table" role="grid" aria-describedby="keys"><caption part="caption" hidden></caption><colgroup></colgroup><thead part="head"><tr aria-rowindex="1"></tr></thead><tbody part="body"></tbody></table></div><div class="sr-only" role="status"></div><div id="keys" hidden>On a column header: Enter sorts, Shift+Enter adds a sort level, Alt+Down Arrow opens the filter, Control+Shift+Left or Right Arrow moves the column. In a cell with controls: Enter or F2 enters them, Escape leaves.</div>`;
 
 /**
  * A data grid. Give it `columns`, and either `rows` or a `DsRecordManager` as `manager`; the
  * manager sorts, filters and groups, and the table shows its view. Only the rows in view are
  * rendered once the table has a bounded height (`height` or `max-height`).
- * Keyboard: arrows move between cells, Home/End to the row's ends, Ctrl+Home/End to the grid's
+ * Keyboard: arrows move between cells, Enter or F2 reaches a custom cell's controls (Esc leaves), Home/End to the row's ends, Ctrl+Home/End to the grid's
  * ends, PageUp/PageDown by a screenful. On a header: Enter sorts, Shift+Enter adds a sort level,
  * Alt+ArrowDown opens the filter (Esc closes it), Ctrl+Shift+←/→ moves the column, and Tab
  * reaches its resize handle (←/→ resize). On a group row (when `manager.groupBy` is set): Enter
@@ -711,6 +718,8 @@ export class DsTable extends HTMLElement {
           td.textContent = content;
       } else {
         td.replaceChildren(content);
+        // Out of the Tab order: one cell is the grid's tab stop; Enter or F2 reaches these.
+        for (const control of controls(td)) control.tabIndex = -1;
       }
     });
   }
@@ -835,7 +844,14 @@ export class DsTable extends HTMLElement {
     // Keys inside a cell's own controls belong to those controls; the header's controls are ours.
     const target = e.target as Element;
     if (target.closest('[popover]')) return;
-    if (!target.matches('td') && !target.closest('th')) return;
+    const cell = target.closest('td');
+    if (cell && cell !== target) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      cell.focus();
+      return;
+    }
+    if (!cell && !target.closest('th')) return;
     const handleCol =
       Number(target.closest('th')?.getAttribute('aria-colindex')) - 1;
     if (target.matches('.resize-handle')) {
@@ -888,6 +904,18 @@ export class DsTable extends HTMLElement {
       this.#manager.toggleGroup(current.id);
       return;
     }
+    if (
+      (e.key === 'Enter' || e.key === 'F2') &&
+      current?.kind === 'record' &&
+      cell
+    ) {
+      const first = controls(cell)[0];
+      if (first) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
     const count = this.#manager.rowCount;
     const lastCol = this.#columns.length - 1;
     const page = Math.max(
@@ -922,5 +950,9 @@ define('ds-table', DsTable);
 declare global {
   interface HTMLElementTagNameMap {
     'ds-table': DsTable;
+  }
+  interface HTMLElementEventMap {
+    'ds-column-resize': CustomEvent<{ key: string; width: number }>;
+    'ds-column-move': CustomEvent<{ key: string; from: number; to: number }>;
   }
 }

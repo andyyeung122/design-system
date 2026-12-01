@@ -31,75 +31,102 @@ const orders = [
     'PO-24-1187',
     'Halden Steel AB',
     'Production',
-    '18 Nov',
-    '42,800.00',
+    new Date(2024, 10, 18),
+    42_800.0,
     'Awaiting approval',
   ],
   [
     'PO-24-1186',
     'Brightline Logistics',
     'Operations',
-    '18 Nov',
-    '6,120.50',
+    new Date(2024, 10, 18),
+    6_120.5,
     'Approved',
   ],
   [
     'PO-24-1185',
     'Corvid Software Ltd',
     'IT',
-    '17 Nov',
-    '12,000.00',
+    new Date(2024, 10, 17),
+    12_000.0,
     'Over budget',
   ],
   [
     'PO-24-1184',
     'Meridian Office Supply',
     'Finance',
-    '17 Nov',
-    '418.20',
+    new Date(2024, 10, 17),
+    418.2,
     'Approved',
   ],
   [
     'PO-24-1183',
     'Tessaro Packaging',
     'Production',
-    '16 Nov',
-    '9,354.00',
+    new Date(2024, 10, 16),
+    9_354.0,
     'Awaiting approval',
   ],
   [
     'PO-24-1182',
     'Northgate Facilities',
     'Operations',
-    '15 Nov',
-    '2,760.00',
+    new Date(2024, 10, 15),
+    2_760.0,
     'Approved',
   ],
-  ['PO-24-1181', 'Aldis Data Services', 'IT', '15 Nov', '3,990.00', 'Draft'],
+  [
+    'PO-24-1181',
+    'Aldis Data Services',
+    'IT',
+    new Date(2024, 10, 15),
+    3_990.0,
+    'Draft',
+  ],
   [
     'PO-24-1180',
     'Kestrel Freight',
     'Operations',
-    '14 Nov',
-    '15,205.75',
+    new Date(2024, 10, 14),
+    15_205.75,
     'Approved',
   ],
   [
     'PO-24-1179',
     'Halden Steel AB',
     'Production',
-    '13 Nov',
-    '38,100.00',
+    new Date(2024, 10, 13),
+    38_100.0,
     'Approved',
   ],
-].map(([id, supplier, department, requested, amount, status]) => ({
-  id,
-  supplier,
-  department,
-  requested,
-  amount,
-  status,
-}));
+] as const;
+
+type Order = {
+  id: string;
+  supplier: string;
+  department: string;
+  requested: Date;
+  amount: number;
+  status: string;
+};
+const rows: Order[] = orders.map(
+  ([id, supplier, department, requested, amount, status]) => ({
+    id,
+    supplier,
+    department,
+    requested,
+    amount,
+    status,
+  }),
+);
+const money = new Intl.NumberFormat('en-GB', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const day = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+});
 
 const spend = [
   { department: 'Production', spend: 182 },
@@ -142,7 +169,7 @@ function screen(): HTMLElement {
     </div>
     <ds-tabs label="Order status" selected="1" class="min-w-0">
       <ds-tab-panel label="Open (24)"><p class="m-0">24 open orders.</p></ds-tab-panel>
-      <ds-tab-panel label="Awaiting approval (7)"><ds-table caption="Orders awaiting approval"></ds-table></ds-tab-panel>
+      <ds-tab-panel label="Awaiting approval (7)"><ds-table caption="Orders awaiting approval" class="h-72"></ds-table></ds-tab-panel>
       <ds-tab-panel label="Approved (112)"><p class="m-0">112 approved orders.</p></ds-tab-panel>
       <ds-tab-panel label="Rejected (3)"><p class="m-0">3 rejected orders.</p></ds-tab-panel>
     </ds-tabs>
@@ -165,14 +192,26 @@ function screen(): HTMLElement {
     'ds-table',
   ) as HTMLElementTagNameMap['ds-table'];
   table.columns = [
-    { key: 'id', header: 'Order' },
-    { key: 'supplier', header: 'Supplier' },
-    { key: 'department', header: 'Department' },
-    { key: 'requested', header: 'Requested' },
-    { key: 'amount', header: 'Amount (EUR)', align: 'end' },
-    { key: 'status', header: 'Status' },
+    { key: 'id', header: 'Order', width: 120 },
+    { key: 'supplier', header: 'Supplier', minWidth: 140 },
+    { key: 'department', header: 'Department', filter: 'set' },
+    {
+      key: 'requested',
+      header: 'Requested',
+      filter: false,
+      valueFormatter: (v) => day.format(v as Date),
+    },
+    {
+      key: 'amount',
+      header: 'Amount (EUR)',
+      align: 'end',
+      filter: 'range',
+      valueFormatter: (v) => money.format(v as number),
+    },
+    { key: 'status', header: 'Status', filter: 'set' },
   ];
-  table.rows = orders;
+  table.rows = rows;
+  table.manager.sort = [{ key: 'amount', dir: 'desc' }];
   const chart = root.querySelector(
     'ds-bar-chart',
   ) as HTMLElementTagNameMap['ds-bar-chart'];
@@ -183,12 +222,39 @@ function screen(): HTMLElement {
 export const Screen: Story = {
   render: screen,
   play: async ({ canvasElement }) => {
-    const table = canvasElement.querySelector('ds-table') as HTMLElement;
-    await waitFor(() =>
-      expect(table.shadowRoot?.querySelectorAll('tbody tr')).toHaveLength(
-        orders.length,
-      ),
-    );
+    const table = canvasElement.querySelector(
+      'ds-table',
+    ) as HTMLElementTagNameMap['ds-table'];
+    const firstColumn = () =>
+      [
+        ...(table.shadowRoot?.querySelectorAll('tbody td:first-child') ?? []),
+      ].map((td) => td.textContent);
+    // Largest amount first; amounts and dates formatted; the fixed height scrolls under a sticky header.
+    await waitFor(() => expect(firstColumn()).toHaveLength(rows.length));
+    await expect(firstColumn()[0]).toBe('PO-24-1187');
+    await expect(
+      table.shadowRoot?.querySelector('tbody tr td:nth-child(5)'),
+    ).toHaveTextContent('42,800.00');
+    await expect(
+      table.shadowRoot?.querySelector('tbody tr td:nth-child(4)'),
+    ).toHaveTextContent('18 Nov');
+    await expect(
+      table.shadowRoot?.querySelector('th[aria-sort]'),
+    ).toHaveTextContent('Amount (EUR)');
+    const scroller = table.shadowRoot?.querySelector(
+      '[part="scroller"]',
+    ) as HTMLElement;
+    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    // A status filter, then cleared again.
+    table.manager.filters = {
+      status: { type: 'set', values: ['Awaiting approval'] },
+    };
+    await expect(firstColumn()).toEqual(['PO-24-1187', 'PO-24-1183']);
+    await expect(
+      table.shadowRoot?.querySelector('th[data-filtered]'),
+    ).toHaveTextContent('Status');
+    table.manager.filters = {};
+    await expect(firstColumn()).toHaveLength(rows.length);
     const chart = canvasElement.querySelector('ds-bar-chart') as HTMLElement;
     await waitFor(() =>
       expect(

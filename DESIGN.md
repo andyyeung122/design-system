@@ -69,7 +69,12 @@ Figures in tables and charts are tabular, so columns of numbers line up.
   accent top edge and joined to its panel.
 - **Table.** A label window: sunken uppercase header band, 40px rows on soft rules, tabular
   figures, end-aligned numeric columns (`align: 'end'`). Scrolls sideways when narrow, and is then
-  a focusable region.
+  a focusable region. The header stays put while rows scroll. Header controls are quiet until
+  used: a small triangle (with a level number when sorting by several columns) marks the sort,
+  a muted funnel turns accent while its filter is active, and a 2px accent line shows a resize
+  edge or a drop position. Only the label truncates, so the marks stay whole. Group rows are
+  sunken and semibold with a chevron, and rows inside them indent 20px per level. Rows still
+  loading are soft bars; a failed load is a `bad-soft` row with Retry.
 - **Dialog.** One surface panel with the overlay shadow over the scrim; rises 6px on open.
 - **Tooltip.** Inverted: ink ground, surface text, `xs`.
 - **Charts.** Muted axes on a strong baseline, hairline ticks. Series colours in a fixed order:

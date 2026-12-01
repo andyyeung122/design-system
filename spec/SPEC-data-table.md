@@ -1,4 +1,4 @@
-# Spec: data-table, `ds-table` V2 — V1 (Status: APPROVED 2026-12-01)
+# Spec: data-table, `ds-table` V2 — V1 (Status: IMPLEMENTED 2026-12-01)
 
 Module: `data-table` (see spec/capability-map.md). It changes `ds-table` in `packages/web-components`, builds on `table-data` (`DsRecordManager`, spec/SPEC-table-data.md, implemented) and is consumed next by `react-table-cells`.
 

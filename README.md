@@ -58,6 +58,53 @@ CSS and presets, and fails if a text or control colour pair misses its WCAG cont
 The visual system is described in [DESIGN.md](DESIGN.md); `Examples/Purchase orders` in
 Storybook shows it as a whole screen.
 
+## Data table (`ds-table`)
+
+`columns` and `rows` are enough; sorting, filtering, resizing and moving columns come on, each
+column can opt out (`sortable`, `filter`, `resizable`, `movable: false`). The table's
+`DsRecordManager` (`table.manager`) owns sort, filters and grouping:
+
+```ts
+import '@design-system/web-components/table';
+import { DsRecordManager } from '@design-system/web-components';
+
+const table = document.querySelector('ds-table')!;
+table.style.height = '480px'; // a bounded height renders only the rows in view
+table.columns = [
+  { key: 'id', header: 'Order', width: 120 },
+  { key: 'status', header: 'Status', filter: 'set' },
+  {
+    key: 'amount',
+    header: 'Amount',
+    align: 'end',
+    filter: 'range',
+    valueFormatter: (v) => money.format(v as number),
+  },
+];
+table.rows = orders;
+table.manager.groupBy = ['status']; // group rows; the table becomes a treegrid
+
+// Server data: the manager asks for rows in blocks; answer each query.
+const server = new DsRecordManager<Order>({ mode: 'server', idKey: 'id' });
+server.addEventListener('query', async ({ detail: q }) => {
+  try {
+    const res = await fetch(`/orders?offset=${q.offset}&limit=${q.limit}`, {
+      signal: q.signal,
+    });
+    q.respond(await res.json()); // { total, rows: [{ kind: 'record', data }] }
+  } catch (error) {
+    q.fail(error); // the table shows "Rows couldn't load" with Retry
+  }
+});
+table.manager = server;
+```
+
+`cellRenderer` returns a Node or a string (always written as text). Columns fire
+`ds-column-resize` `{ key, width }` and `ds-column-move` `{ key, from, to }`; React's `Table`
+takes `manager`, `onDsColumnResize` and `onDsColumnMove`. The keyboard follows the ARIA grid
+pattern; the table's hidden description lists the header shortcuts. Spec:
+[spec/SPEC-data-table.md](spec/SPEC-data-table.md).
+
 ## Angular forms (`@design-system/ngx`)
 
 ```ts

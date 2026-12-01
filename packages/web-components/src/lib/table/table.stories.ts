@@ -166,6 +166,69 @@ export const CustomCells: Story = {
   },
 };
 
+export const CellControls: Story = {
+  render: () => {
+    const t = document.createElement('ds-table');
+    t.caption = 'Orders';
+    t.columns = [
+      { key: 'id', header: 'Order' },
+      {
+        key: 'actions',
+        header: 'Actions',
+        sortable: false,
+        filter: false,
+        cellRenderer: (_, record) => {
+          const wrap = document.createElement('span');
+          const view = document.createElement('button');
+          view.textContent = `View ${record.get('id')}`;
+          const approve = document.createElement('ds-button');
+          approve.textContent = 'Approve';
+          wrap.append(view, ' ', approve);
+          return wrap;
+        },
+      },
+    ];
+    t.rows = [{ id: 'PO-1' }, { id: 'PO-2' }];
+    return t;
+  },
+  play: async ({ canvasElement }) => {
+    const t = table(canvasElement);
+    const [idCell, actions] = cells(t) as HTMLElement[];
+    const [view, approve] = [
+      actions.querySelector('button'),
+      actions.querySelector('ds-button'),
+    ] as HTMLElement[];
+    // The controls are out of the Tab order; the grid keeps its single tab stop.
+    await expect(view.tabIndex).toBe(-1);
+    await expect(approve.tabIndex).toBe(-1);
+    await expect(
+      t.shadowRoot?.querySelector('table')?.getAttribute('aria-describedby'),
+    ).toBe('keys');
+    await expect(t.shadowRoot?.getElementById('keys')).toHaveTextContent(
+      'Enter or F2 enters them',
+    );
+
+    // Enter on a plain cell does nothing; on a cell with controls it enters them.
+    idCell.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(focused(t)).toBe(idCell);
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    await expect(focused(t)).toBe(view);
+    // Keys in a control are the control's: arrows don't move the grid.
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(focused(t)).toBe(view);
+    await userEvent.keyboard('{Escape}');
+    await expect(focused(t)).toBe(actions);
+    await userEvent.keyboard('{F2}');
+    await expect(focused(t)).toBe(view);
+    // A focus-delegating control (ds-button) leaves with Esc too.
+    approve.focus();
+    await expect(focused(t)).toBe(approve);
+    await userEvent.keyboard('{Escape}');
+    await expect(focused(t)).toBe(actions);
+  },
+};
+
 export const Manager: Story = {
   render: () => {
     const t = document.createElement('ds-table');
@@ -455,6 +518,12 @@ export const Sort: Story = {
     ]);
     await userEvent.keyboard('{ArrowLeft}{Enter}');
     await expect(t.manager.sort).toHaveLength(2);
+    // Shift on the first of two levels changes its direction and keeps it first.
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{Shift>}{Enter}{/Shift}');
+    await expect(t.manager.sort).toEqual([
+      { key: 'amount', dir: 'desc' },
+      { key: 'dept', dir: 'asc' },
+    ]);
   },
 };
 
@@ -693,25 +762,35 @@ export const Columns: Story = {
     );
     await expect(text(t, 'th')).toEqual(['Order', 'Amount', 'Supplier']);
 
-    // Drag move: drop Supplier on Amount; the click that ends the drag doesn't sort.
+    // Drag move: drop Supplier on Amount.
     const supplier = ths(t)[2];
     pointer(supplier, 'pointerdown', centerX(supplier));
     pointer(supplier, 'pointermove', centerX(ths(t)[1]));
     await expect(ths(t)[1]).toHaveAttribute('data-drop', 'before');
-    pointer(supplier, 'pointermove', centerX(ths(t)[1]));
     pointer(supplier, 'pointerup', centerX(ths(t)[1]));
-    supplier
-      .querySelector('[part="header-button"]')
-      ?.dispatchEvent(
-        new MouseEvent('click', { bubbles: true, composed: true }),
-      );
     await expect(text(t, 'th')).toEqual(['Order', 'Supplier', 'Amount']);
     await expect(moved.at(-1)).toEqual({ key: 'supplier', from: 2, to: 1 });
-    await expect(t.manager.sort).toEqual([]);
     await expect(
       t.shadowRoot?.querySelector('[data-drop], [data-dragging]'),
     ).toBeNull();
     await expect(aligned()).toBe(true);
+
+    // A drag dropped where it began moves nothing, and the click that ends it doesn't sort.
+    const back = ths(t)[1];
+    const movesBefore = moved.length;
+    pointer(back, 'pointerdown', centerX(back));
+    pointer(back, 'pointermove', centerX(back) + 10);
+    pointer(back, 'pointerup', centerX(back) + 10);
+    back
+      .querySelector('[part="header-button"]')
+      ?.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, composed: true }),
+      );
+    await expect(moved.length).toBe(movesBefore);
+    await expect(t.manager.sort).toEqual([]);
+    // The next plain click sorts as usual.
+    await userEvent.click(headerButton(t, 1));
+    await expect(t.manager.sort).toEqual([{ key: 'supplier', dir: 'asc' }]);
   },
 };
 

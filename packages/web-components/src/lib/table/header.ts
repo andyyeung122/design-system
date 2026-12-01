@@ -29,8 +29,14 @@ export function headerCell(
   th.tabIndex = -1;
   th.setAttribute('aria-colindex', String(index + 1));
   if (c.align === 'end') th.classList.add('text-end');
+  // A flex row inside the cell: only the label truncates, so the sort mark and funnel stay whole.
+  const content = document.createElement('div');
+  content.className = 'header-content';
+  const label = document.createElement('span');
+  label.className = 'header-label';
+  label.textContent = c.header;
   if (c.sortable === false) {
-    th.textContent = c.header;
+    content.append(label);
   } else {
     const button = document.createElement('button');
     button.type = 'button';
@@ -40,10 +46,15 @@ export function headerCell(
     const mark = document.createElement('span');
     mark.className = 'sort-mark';
     mark.setAttribute('aria-hidden', 'true');
-    button.append(c.header, mark);
-    th.append(button);
+    button.append(label, mark);
+    content.append(button);
   }
-  if (c.filter !== false) th.append(...filterControls(c));
+  th.append(content);
+  if (c.filter !== false) {
+    const [button, pop] = filterControls(c);
+    content.append(button);
+    th.append(pop);
+  }
   if (c.resizable !== false) {
     const handle = document.createElement('div');
     handle.setAttribute('part', 'resize-handle');
