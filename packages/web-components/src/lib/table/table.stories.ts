@@ -714,3 +714,90 @@ export const Columns: Story = {
     await expect(aligned()).toBe(true);
   },
 };
+
+export const Groups: Story = {
+  render: () => {
+    const t = document.createElement('ds-table');
+    t.caption = 'Orders by department and status';
+    t.columns = [
+      { key: 'id', header: 'Order' },
+      { key: 'dept', header: 'Dept' },
+      {
+        key: 'status',
+        header: 'Status',
+        valueFormatter: (v) => (v === 'open' ? 'Open' : 'Closed'),
+      },
+    ];
+    t.rows = [
+      { id: 'PO-1', dept: 'IT', status: 'open' },
+      { id: 'PO-2', dept: 'HR', status: 'closed' },
+      { id: 'PO-3', dept: 'IT', status: 'closed' },
+      { id: 'PO-4', dept: 'IT', status: 'open' },
+    ];
+    t.manager.groupBy = ['dept', 'status'];
+    return t;
+  },
+  play: async ({ canvasElement }) => {
+    const t = table(canvasElement);
+    const grid = t.shadowRoot?.querySelector('table') as HTMLTableElement;
+    const rowText = () =>
+      bodyRows(t).map((r) => [
+        r.getAttribute('aria-level'),
+        r.getAttribute('aria-expanded'),
+        r.textContent,
+      ]);
+    await expect(grid).toHaveAttribute('role', 'treegrid');
+    // Groups sort ascending; group values are formatted; counts are after filtering.
+    await expect(rowText()).toEqual([
+      ['1', 'true', 'Dept: HR (1)'],
+      ['2', 'true', 'Status: Closed (1)'],
+      ['3', null, 'PO-2HRClosed'],
+      ['1', 'true', 'Dept: IT (3)'],
+      ['2', 'true', 'Status: Closed (1)'],
+      ['3', null, 'PO-3ITClosed'],
+      ['2', 'true', 'Status: Open (2)'],
+      ['3', null, 'PO-1ITOpen'],
+      ['3', null, 'PO-4ITOpen'],
+    ]);
+    await expect(grid).toHaveAttribute('aria-rowcount', '10');
+    const group = (i: number) =>
+      bodyRows(t)[i].querySelector('td') as HTMLElement;
+    await expect(group(0)).toHaveAttribute('colspan', '3');
+
+    // Click collapses through the manager; the row stays focused.
+    await userEvent.click(group(0).querySelector('button') as HTMLElement);
+    await expect(bodyRows(t)[0]).toHaveAttribute('aria-expanded', 'false');
+    await expect(grid).toHaveAttribute('aria-rowcount', '8');
+    await expect(focused(t)).toHaveTextContent('Dept: HR (1)');
+
+    // Keyboard: → expands, ← collapses, Enter toggles; ↓ moves on as usual.
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(bodyRows(t)[0]).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(bodyRows(t)[0]).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Enter}');
+    await expect(bodyRows(t)[0]).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect(focused(t)).toHaveTextContent('PO-2');
+    await expect(focused(t)).toHaveAttribute('role', 'gridcell');
+
+    // Filtering updates the counts; ungrouping makes it a plain grid again.
+    t.manager.filters = { status: { type: 'set', values: ['open'] } };
+    await expect(text(t, 'tbody tr[part="group-row"]')).toEqual([
+      'Dept: IT (2)',
+      'Status: Open (2)',
+    ]);
+    t.manager.groupBy = [];
+    await expect(grid).toHaveAttribute('role', 'grid');
+    await expect(
+      t.shadowRoot?.querySelector(
+        '[aria-level], [aria-expanded], [part="group-row"]',
+      ),
+    ).toBeNull();
+    await expect(text(t, 'tbody tr:first-child td')).toEqual([
+      'PO-1',
+      'IT',
+      'Open',
+    ]);
+  },
+};

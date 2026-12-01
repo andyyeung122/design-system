@@ -2,6 +2,7 @@ import { styles } from '../../generated/table.styles.js';
 import {
   DsRecordManager,
   type DsFilter,
+  type DsGroupRow,
   type DsRecord,
   type DsViewRow,
 } from '../records/records.js';
@@ -71,12 +72,13 @@ template.innerHTML = `<div part="scroller" class="scroller"><table part="table" 
  * Keyboard: arrows move between cells, Home/End to the row's ends, Ctrl+Home/End to the grid's
  * ends, PageUp/PageDown by a screenful. On a header: Enter sorts, Shift+Enter adds a sort level,
  * Alt+ArrowDown opens the filter (Esc closes it), Ctrl+Shift+←/→ moves the column, and Tab
- * reaches its resize handle (←/→ resize).
+ * reaches its resize handle (←/→ resize). On a group row (when `manager.groupBy` is set): Enter
+ * toggles, → expands, ← collapses.
  * @fires ds-column-resize - A column was resized. `detail: { key: string; width: number }`.
  * @fires ds-column-move - A column was moved. `detail: { key: string; from: number; to: number }`.
  * @tag ds-table
  * @csspart scroller - Scrolls the table when it is wider or taller than the element.
- * @csspart table - The native table (`role="grid"`).
+ * @csspart table - The native table (`role="grid"`, or `"treegrid"` when grouped).
  * @csspart caption - The caption (shown when `caption` is set).
  * @csspart head - The thead.
  * @csspart body - The tbody.
@@ -84,6 +86,7 @@ template.innerHTML = `<div part="scroller" class="scroller"><table part="table" 
  * @csspart filter-button - A column's filter button.
  * @csspart filter-popover - The filter popover.
  * @csspart resize-handle - A column's resize handle.
+ * @csspart group-row - A group row (its single cell holds the expand/collapse button).
  */
 export class DsTable extends HTMLElement {
   // Every reflected property is listed so the manifest records its attribute.
@@ -170,6 +173,15 @@ export class DsTable extends HTMLElement {
           this.#frame = 0;
           this.#render();
         });
+    });
+    this.#body.addEventListener('click', (e) => {
+      const cell = (e.target as Element)
+        .closest('.group-toggle')
+        ?.closest('td');
+      if (!cell) return;
+      const { row } = this.#position(cell);
+      this.#toggleGroup(row);
+      cell.focus();
     });
     this.#table.addEventListener('keydown', (e) => this.#onKeydown(e));
     this.#table.addEventListener('focusin', (e) => {
@@ -546,6 +558,10 @@ export class DsTable extends HTMLElement {
     const manager = this.#manager;
     const count = manager.rowCount;
     this.#table.setAttribute('aria-rowcount', String(count + 1));
+    this.#table.setAttribute(
+      'role',
+      manager.groupBy.length ? 'treegrid' : 'grid',
+    );
     this.#clampFocus(count);
     // Only a focused cell is restored; focus in a filter field or a custom cell's control stays put.
     const active = this.shadowRoot?.activeElement;
@@ -600,7 +616,25 @@ export class DsTable extends HTMLElement {
     const drawn = this.#drawn.get(tr);
     if (drawn?.row === row && drawn.generation === this.#generation) return;
     this.#drawn.set(tr, { row, generation: this.#generation });
-    if (row.kind !== 'record') return;
+    // Rows inside groups carry their depth: `aria-level` for the tree, `--depth` for the indent.
+    const grouped = this.#manager.groupBy.length > 0;
+    if (grouped) {
+      tr.setAttribute('aria-level', String(row.depth + 1));
+      tr.style.setProperty('--depth', String(row.depth));
+    } else {
+      tr.removeAttribute('aria-level');
+      tr.style.removeProperty('--depth');
+    }
+    if (tr.dataset['kind'] !== row.kind) {
+      tr.replaceChildren();
+      tr.dataset['kind'] = row.kind;
+    }
+    if (row.kind === 'group') {
+      this.#drawGroup(tr, row);
+      return;
+    }
+    tr.removeAttribute('part');
+    tr.removeAttribute('aria-expanded');
     const columns = this.#columns;
     while (tr.cells.length > columns.length) tr.lastElementChild?.remove();
     while (tr.cells.length < columns.length) {
@@ -630,6 +664,45 @@ export class DsTable extends HTMLElement {
         td.replaceChildren(content);
       }
     });
+  }
+
+  /** One cell across the row: a button whose text is the label, "Dept: IT (3)". */
+  #drawGroup(tr: HTMLTableRowElement, row: DsGroupRow): void {
+    tr.setAttribute('part', 'group-row');
+    tr.setAttribute('aria-expanded', String(row.expanded));
+    let td = tr.cells[0];
+    if (!td) {
+      td = document.createElement('td');
+      td.setAttribute('role', 'gridcell');
+      td.setAttribute('aria-colindex', '1');
+      td.tabIndex = -1;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.tabIndex = -1;
+      button.className = 'group-toggle';
+      td.append(button);
+      tr.append(td);
+    }
+    td.colSpan = Math.max(1, this.#columns.length);
+    const column = this.#columns.find((c) => c.key === row.key);
+    const value =
+      row.value == null
+        ? '(empty)'
+        : column?.valueFormatter
+          ? column.valueFormatter(row.value)
+          : String(row.value);
+    const mark = document.createElement('span');
+    mark.className = 'group-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    (td.firstElementChild as HTMLElement).replaceChildren(
+      mark,
+      `${column?.header ?? row.key}: ${value} (${row.count})`,
+    );
+  }
+
+  #toggleGroup(index: number): void {
+    const row = this.#manager.rowAt(index);
+    if (row?.kind === 'group') this.#manager.toggleGroup(row.id);
   }
 
   #clampFocus(count: number): void {
@@ -733,6 +806,17 @@ export class DsTable extends HTMLElement {
     if (e.key === 'Enter' && this.#focus.row < 0) {
       e.preventDefault();
       this.#sortBy(this.#columns[this.#focus.col], e.shiftKey);
+      return;
+    }
+    const current = this.#manager.rowAt(this.#focus.row);
+    if (
+      current?.kind === 'group' &&
+      (e.key === 'Enter' ||
+        (e.key === 'ArrowRight' && !current.expanded) ||
+        (e.key === 'ArrowLeft' && current.expanded))
+    ) {
+      e.preventDefault();
+      this.#manager.toggleGroup(current.id);
       return;
     }
     const count = this.#manager.rowCount;
