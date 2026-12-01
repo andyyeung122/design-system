@@ -519,3 +519,19 @@ describe('DsRecordManager, speed', () => {
     for (const ms of Object.values(timings)) expect(ms).toBeLessThan(200);
   });
 });
+
+describe('DsRecordManager, typing', () => {
+  interface Row {
+    id: string;
+    qty: number;
+  }
+  it('a manager of interface-typed rows fits a broader manager type (as ds-table.manager takes)', () => {
+    // A compile error here means a member made the row type contravariant again (see DsField, DsFilter).
+    const m: DsRecordManager<object> = new DsRecordManager<Row>({
+      idKey: 'id',
+      rows: [{ id: 'a', qty: 1 }],
+      fields: { double: { value: (r) => r.qty * 2 } },
+    });
+    expect(m.getById('a')?.get('double')).toBe(2);
+  });
+});

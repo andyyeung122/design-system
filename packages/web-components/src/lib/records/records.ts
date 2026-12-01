@@ -18,12 +18,14 @@ export type DsFilter<T extends object = Record<string, unknown>> =
   | { type: 'range'; min?: number | Date; max?: number | Date }
   /** The value is one of `values`; an empty list hides nothing. */
   | { type: 'set'; values: readonly unknown[] }
-  | { type: 'custom'; test: (value: unknown, record: DsRecord<T>) => boolean };
+  // A method, so a manager of specific rows still fits where a broader one is expected (e.g. `ds-table`).
+  | { type: 'custom'; test(value: unknown, record: DsRecord<T>): boolean };
 
 /** Per-field options: a derived value (what the column shows) and a compare that replaces the default. */
+// Methods, not function properties, so a manager of specific rows still fits a broader type.
 export type DsField<T> = {
-  value?: (data: Readonly<T>) => unknown;
-  compare?: (a: unknown, b: unknown) => number;
+  value?(data: Readonly<T>): unknown;
+  compare?(a: unknown, b: unknown): number;
 };
 
 /** A group row in the view. `count` is the number of records below it after filtering. */

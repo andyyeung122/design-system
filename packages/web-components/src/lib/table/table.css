@@ -4,23 +4,33 @@
 
 @layer components {
   /* Table: a white label window, sunken header band, 40px rows, figures that line up. */
+  /* A column flexbox, so a height or max-height on the host bounds the scroller and rows virtualize. */
   :host(ds-table) {
-    @apply block overflow-hidden rounded-md border border-line bg-surface;
+    @apply flex flex-col overflow-hidden rounded-md border border-line bg-surface;
   }
   .scroller {
-    @apply overflow-x-auto;
+    @apply min-h-0 flex-auto overflow-auto;
   }
   .scroller:focus-visible {
     outline-offset: -2px;
   }
   .table {
-    @apply w-full border-collapse text-sm tabular-nums;
+    @apply w-full table-fixed border-collapse text-sm tabular-nums;
+  }
+  /* One line per cell keeps every row the same height, which virtual scrolling relies on. */
+  .table th,
+  .table td {
+    @apply overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+  .table th:focus-visible,
+  .table td:focus-visible {
+    outline-offset: -2px;
   }
   .table caption {
     @apply px-3.5 py-2.5 text-start text-sm font-semibold;
   }
   .table th {
-    @apply h-9 border-b border-line bg-surface-sunken px-3.5 text-start text-xs font-semibold uppercase tracking-wider text-ink-muted;
+    @apply sticky top-0 z-10 h-9 border-b border-line bg-surface-sunken px-3.5 text-start text-xs font-semibold uppercase tracking-wider text-ink-muted;
   }
   .table td {
     @apply h-row border-b border-line-soft px-3.5;
@@ -28,7 +38,10 @@
   .table tbody tr:last-child td {
     @apply border-b-0;
   }
-  .table tbody tr:hover td {
+  .table .spacer td {
+    @apply border-0 p-0;
+  }
+  .table tbody tr:not(.spacer):hover td {
     @apply bg-surface-sunken;
   }
   /* Beats the header's text-start: numeric columns align to the end. */
