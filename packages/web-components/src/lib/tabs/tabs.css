@@ -1,0 +1,29 @@
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Tabs as index dividers: sunken ears, the active ear raised, accent-edged and joined to its panel. */
+  :host(ds-tabs) {
+    @apply block;
+  }
+  .tablist {
+    @apply relative z-10 flex items-end gap-1 overflow-x-auto;
+  }
+  .tab {
+    @apply -mb-px h-8 shrink-0 cursor-pointer whitespace-nowrap rounded-t-ear border border-b-0 border-line bg-surface-sunken px-4 text-sm font-medium text-ink-muted transition-colors duration-100;
+  }
+  .tab:hover {
+    @apply text-ink;
+  }
+  .tab[aria-selected='true'] {
+    @apply h-9 bg-surface font-semibold text-ink;
+    box-shadow: inset 0 3px 0 rgb(var(--_color-accent));
+  }
+  .tab:focus-visible {
+    outline-offset: -2px;
+  }
+  .tabpanel {
+    @apply rounded-b-md rounded-tr-md border border-line bg-surface p-4;
+  }
+}

@@ -1,3 +1,4 @@
+import { styles } from '../../generated/radio-group.styles.js';
 import { define } from '../shared/define.js';
 import { DsFormControl } from '../shared/form-control.js';
 import { attach } from '../shared/shadow.js';
@@ -23,7 +24,7 @@ export class DsRadio extends HTMLElement {
 
   constructor() {
     super();
-    attach(this, radioTemplate);
+    attach(this, radioTemplate, styles);
   }
 
   connectedCallback(): void {
@@ -85,7 +86,7 @@ export class DsRadioGroup extends DsFormControl {
   declare protected readonly control: HTMLInputElement;
 
   constructor() {
-    super(groupTemplate);
+    super(groupTemplate, styles);
     this.shadowRoot
       ?.querySelector('slot')
       ?.addEventListener('slotchange', () => this.refresh());

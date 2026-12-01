@@ -1,0 +1,37 @@
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* ds-button: neutral by default; every state is its own mark. */
+  .button {
+    @apply border-line-strong bg-surface text-ink;
+    box-shadow: inset 0 -1px 0 rgb(var(--_color-ink) / 0.08);
+  }
+  .button:hover:enabled {
+    @apply bg-surface-sunken;
+  }
+  .button:active:enabled {
+    @apply translate-y-px;
+    box-shadow: none;
+  }
+  :host([variant='primary']) .button:enabled {
+    @apply border-accent bg-accent text-on-accent;
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+  }
+  :host([variant='primary']) .button:hover:enabled {
+    @apply bg-accent/90;
+  }
+  :host([variant='danger']) .button:enabled {
+    @apply border-bad bg-bad text-surface;
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+  }
+  :host([variant='danger']) .button:hover:enabled {
+    @apply bg-bad/90;
+  }
+  /* Disabled is drawn, not just faded: a dashed edge on a sunken face. */
+  .button:disabled {
+    @apply cursor-not-allowed border-dashed bg-surface-sunken text-ink-muted;
+    box-shadow: none;
+  }
+}

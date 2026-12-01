@@ -1,0 +1,16 @@
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Tooltip: inverted, small, under its anchor. */
+  :host(ds-tooltip) {
+    @apply relative inline-block;
+  }
+  .tooltip {
+    @apply absolute left-0 top-full z-10 mt-1.5 whitespace-nowrap rounded-sm bg-ink px-2 py-1 text-xs font-medium text-surface shadow-overlay;
+  }
+  .tooltip[hidden] {
+    @apply hidden;
+  }
+}

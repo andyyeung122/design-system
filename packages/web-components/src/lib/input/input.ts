@@ -1,3 +1,4 @@
+import { styles } from '../../generated/input.styles.js';
 import { define } from '../shared/define.js';
 import { DsTextField } from '../shared/text-field.js';
 
@@ -38,7 +39,7 @@ export class DsInput extends DsTextField {
   declare protected readonly control: HTMLInputElement;
 
   constructor() {
-    super(template);
+    super(template, styles);
   }
 
   /** Input type. Reflects to the `type` attribute. */

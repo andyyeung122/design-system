@@ -79,6 +79,7 @@
         ],
         "inputs": [
           "{projectRoot}/src/lib/**/*.ts",
+          "{projectRoot}/src/lib/**/*.css",
           "{projectRoot}/src/styles.css",
           "{projectRoot}/tailwind.config.cjs",
           "{workspaceRoot}/packages/tokens/scripts/styles.ts",

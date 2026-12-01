@@ -1,0 +1,37 @@
+/* Partial shared by several component sheets; rules for classes a component doesn't use are purged. */
+@layer components {
+  /* Text fields and select: a small muted label above a 34px box. */
+  :host(ds-input),
+  :host(ds-textarea),
+  :host(ds-select),
+  :host(ds-radio-group) {
+    @apply inline-flex flex-col gap-1 align-top;
+  }
+  .field-label {
+    @apply text-xs font-medium text-ink-muted;
+  }
+  .field-label:empty {
+    @apply hidden;
+  }
+  .field-control {
+    @apply min-w-48 rounded-sm border border-line-strong bg-surface px-2.5 text-sm text-ink transition-[border-color,box-shadow] duration-100;
+  }
+  .field-control::placeholder {
+    @apply text-ink-muted;
+  }
+  .field-control:hover:enabled {
+    @apply border-ink-muted;
+  }
+  .field-control:focus {
+    @apply border-accent;
+    box-shadow: 0 0 0 1px rgb(var(--_color-accent));
+  }
+  /* Invalid only after the user has interacted: a red ring, the counterpart of the accent focus ring. */
+  .field-control:user-invalid {
+    @apply border-bad;
+    box-shadow: 0 0 0 1px rgb(var(--_color-bad));
+  }
+  .field-control:disabled {
+    @apply cursor-not-allowed border-dashed bg-surface-sunken text-ink-muted;
+  }
+}

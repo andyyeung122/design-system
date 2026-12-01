@@ -1,0 +1,40 @@
+@import '../shared/check.css';
+
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Switch: a track with a knob; on is told by position as well as the accent fill. */
+  .switch {
+    @apply m-0 h-[18px] w-8 shrink-0 cursor-pointer appearance-none rounded-full border border-line-strong bg-line-strong transition-[background-color,background-position] duration-150;
+    background-image: radial-gradient(
+      circle,
+      rgb(var(--_color-surface)) 0 6px,
+      transparent 6.5px
+    );
+    background-size: 16px 16px;
+    background-position: left center;
+    background-repeat: no-repeat;
+  }
+  .switch:checked {
+    @apply border-accent bg-accent;
+    background-position: right center;
+  }
+  .switch:disabled {
+    @apply cursor-not-allowed border-dashed bg-surface-sunken;
+    background-image: radial-gradient(
+      circle,
+      rgb(var(--_color-line-strong)) 0 6px,
+      transparent 6.5px
+    );
+  }
+  .switch:disabled + .check-label {
+    @apply cursor-not-allowed text-ink-muted;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .switch {
+      @apply transition-none;
+    }
+  }
+}

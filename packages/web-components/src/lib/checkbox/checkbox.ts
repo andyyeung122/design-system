@@ -1,3 +1,4 @@
+import { styles } from '../../generated/checkbox.styles.js';
 import { define } from '../shared/define.js';
 import { DsFormControl } from '../shared/form-control.js';
 
@@ -27,8 +28,8 @@ export class DsCheckbox extends DsFormControl {
   declare protected readonly control: HTMLInputElement;
   #dirty = false;
 
-  constructor(tpl: HTMLTemplateElement = template) {
-    super(tpl);
+  constructor(tpl: HTMLTemplateElement = template, sheet: CSSStyleSheet = styles) {
+    super(tpl, sheet);
     this.control.addEventListener('input', () => {
       this.#dirty = true;
       this.removeAttribute('indeterminate');

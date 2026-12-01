@@ -1,3 +1,4 @@
+import { styles } from '../../generated/textarea.styles.js';
 import { define } from '../shared/define.js';
 import { DsTextField } from '../shared/text-field.js';
 
@@ -27,7 +28,7 @@ export class DsTextarea extends DsTextField {
   declare protected readonly control: HTMLTextAreaElement;
 
   constructor() {
-    super(template);
+    super(template, styles);
   }
 
   /** Visible text lines. Reflects to the `rows` attribute. */

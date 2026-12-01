@@ -1,3 +1,4 @@
+import { styles } from '../../generated/table.styles.js';
 import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
@@ -40,7 +41,7 @@ export class DsTable extends HTMLElement {
 
   constructor() {
     super();
-    const root = attach(this, template);
+    const root = attach(this, template, styles);
     this.#caption = root.querySelector('caption') as HTMLTableCaptionElement;
     this.#headRow = root.querySelector('thead tr') as HTMLTableRowElement;
     this.#body = root.querySelector('tbody') as HTMLTableSectionElement;

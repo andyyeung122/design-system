@@ -1,3 +1,4 @@
+import { styles } from '../../generated/dialog.styles.js';
 import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
@@ -22,7 +23,7 @@ export class DsDialog extends HTMLElement {
 
   constructor() {
     super();
-    const root = attach(this, template);
+    const root = attach(this, template, styles);
     this.#dialog = root.querySelector('dialog') as HTMLDialogElement;
     this.#dialog.addEventListener('close', () => this.#onClosed());
     // Handled here as well as natively, so Esc works for scripted keyboard input too.

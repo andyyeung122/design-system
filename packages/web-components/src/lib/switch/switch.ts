@@ -1,3 +1,4 @@
+import { styles } from '../../generated/switch.styles.js';
 import { DsCheckbox } from '../checkbox/checkbox.js';
 import { define } from '../shared/define.js';
 
@@ -15,7 +16,7 @@ template.innerHTML = `<input part="input" id="control" type="checkbox" role="swi
  */
 export class DsSwitch extends DsCheckbox {
   constructor() {
-    super(template);
+    super(template, styles);
   }
 }
 

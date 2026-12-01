@@ -28,9 +28,9 @@ export abstract class DsFormControl extends HTMLElement {
   #label: HTMLElement | null;
   #formDisabled = false;
 
-  constructor(template: HTMLTemplateElement) {
+  constructor(template: HTMLTemplateElement, styles: CSSStyleSheet) {
     super();
-    const root = attach(this, template, { delegatesFocus: true });
+    const root = attach(this, template, styles, { delegatesFocus: true });
     this.control = root.getElementById('control') as NativeControl;
     this.#label = root.querySelector('[part="label"]');
     // Native `input` is composed and already escapes the shadow root; `change` isn't.

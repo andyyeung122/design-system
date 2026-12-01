@@ -1,0 +1,15 @@
+/* Partial shared by several component sheets; rules for classes a component doesn't use are purged. */
+@layer components {
+  /* Checkbox, switch and radio: control first, label beside it. */
+  :host(ds-checkbox),
+  :host(ds-switch) {
+    @apply inline-flex items-center align-middle;
+    gap: var(--ds-space, 0.5rem);
+  }
+  .check-label {
+    @apply cursor-pointer text-sm;
+  }
+  .check-label:empty {
+    @apply hidden;
+  }
+}

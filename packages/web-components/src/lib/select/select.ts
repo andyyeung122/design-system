@@ -1,3 +1,4 @@
+import { styles } from '../../generated/select.styles.js';
 import { define } from '../shared/define.js';
 import { DsFormControl } from '../shared/form-control.js';
 
@@ -66,7 +67,7 @@ export class DsSelect extends DsFormControl {
   #picked: string | null = null;
 
   constructor() {
-    super(template);
+    super(template, styles);
     this.control.addEventListener('input', () => {
       this.#picked = this.control.value;
       this.sync();

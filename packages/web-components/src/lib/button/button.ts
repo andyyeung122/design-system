@@ -1,3 +1,4 @@
+import { styles } from '../../generated/button.styles.js';
 import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
@@ -20,7 +21,7 @@ export class DsButton extends HTMLElement {
 
   constructor() {
     super();
-    const root = attach(this, template, { delegatesFocus: true });
+    const root = attach(this, template, styles, { delegatesFocus: true });
     this.#button = root.querySelector('button') as HTMLButtonElement;
     // Native <button> already turns Enter/Space into click.
     this.#button.addEventListener('click', () => this.#activate());

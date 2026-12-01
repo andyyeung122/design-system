@@ -1,0 +1,5 @@
+@import '../shared/field.css';
+
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;

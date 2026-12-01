@@ -1,3 +1,4 @@
+import { styles } from '../../generated/tooltip.styles.js';
 import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
@@ -22,7 +23,7 @@ export class DsTooltip extends HTMLElement {
 
   constructor() {
     super();
-    const root = attach(this, template);
+    const root = attach(this, template, styles);
     this.#bubble = root.querySelector('[part="tooltip"]') as HTMLElement;
     this.addEventListener('mouseenter', () => this.show());
     this.addEventListener('mouseleave', () => this.hide());

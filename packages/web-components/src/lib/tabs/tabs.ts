@@ -1,3 +1,4 @@
+import { styles } from '../../generated/tabs.styles.js';
 import { attach } from '../shared/shadow.js';
 import { define } from '../shared/define.js';
 
@@ -44,7 +45,7 @@ export class DsTabs extends HTMLElement {
 
   constructor() {
     super();
-    const root = attach(this, template, { slotAssignment: 'manual' });
+    const root = attach(this, template, styles, { slotAssignment: 'manual' });
     this.#tablist = root.querySelector('[role="tablist"]') as HTMLElement;
     this.#panel = root.querySelector('[role="tabpanel"]') as HTMLElement;
     this.#slot = root.querySelector('slot') as HTMLSlotElement;

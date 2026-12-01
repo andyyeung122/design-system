@@ -5,8 +5,8 @@ export abstract class DsTextField extends DsFormControl {
   declare protected readonly control: HTMLInputElement | HTMLTextAreaElement;
   #dirty = false;
 
-  constructor(template: HTMLTemplateElement) {
-    super(template);
+  constructor(template: HTMLTemplateElement, styles: CSSStyleSheet) {
+    super(template, styles);
     this.control.addEventListener('input', () => {
       this.#dirty = true;
       this.sync();

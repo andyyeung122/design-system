@@ -1,0 +1,28 @@
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Dialog: one surface panel with the one overlay shadow over a scrim. */
+  .dialog {
+    @apply w-full max-w-lg rounded-md border border-line bg-surface p-5 text-ink shadow-overlay;
+    max-width: min(32rem, calc(100vw - 2rem));
+  }
+  .dialog::backdrop {
+    background: rgb(var(--_color-scrim) / 0.45);
+  }
+  .dialog[open] {
+    animation: ds-rise 140ms ease-out;
+  }
+  @keyframes ds-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dialog[open] {
+      animation: none;
+    }
+  }
+}

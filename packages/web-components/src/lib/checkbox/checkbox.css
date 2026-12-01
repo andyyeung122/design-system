@@ -1,0 +1,17 @@
+@import '../shared/check.css';
+
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Native checkbox: the browser draws the mark in a colour that contrasts with the accent. */
+  .check {
+    @apply m-0 h-4 w-4 cursor-pointer;
+    accent-color: rgb(var(--_color-accent));
+  }
+  .check:disabled,
+  .check:disabled + .check-label {
+    @apply cursor-not-allowed text-ink-muted;
+  }
+}

@@ -1,0 +1,27 @@
+@import '../shared/field.css';
+
+/* This component's shadow sheet: its utilities (from its own .ts) and its state rules. */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  :host(ds-radio) {
+    @apply flex min-h-7 cursor-pointer items-center gap-2 rounded-sm text-sm;
+  }
+  :host(ds-radio[aria-disabled='true']) {
+    @apply cursor-not-allowed text-ink-muted;
+  }
+  .radio-dot {
+    @apply h-4 w-4 shrink-0 rounded-full border border-line-strong bg-surface transition-[box-shadow,border-color] duration-100;
+  }
+  :host(ds-radio:hover) .radio-dot {
+    @apply border-ink-muted;
+  }
+  :host(ds-radio[aria-checked='true']) .radio-dot {
+    @apply border-accent bg-accent;
+    box-shadow: inset 0 0 0 3px rgb(var(--_color-surface));
+  }
+  :host(ds-radio[aria-disabled='true']) .radio-dot {
+    @apply border-dashed bg-surface-sunken;
+  }
+}
